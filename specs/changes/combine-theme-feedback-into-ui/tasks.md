@@ -31,7 +31,7 @@ The `testing` context has the full rules. It wins over any other test instructio
 <!-- opsx:phase-summary:1:end -->
 
 
-- [ ] 1.1 `git mv packages/theme packages/ui` (D1). This moves the theme `package.json`, `README.md`,
+- [x] 1.1 `git mv packages/theme packages/ui` (D1). This moves the theme `package.json`, `README.md`,
       `LICENSE`, `tsconfig.build.json`, `src/` with `lib/`, `components/`, `ui/button.tsx`,
       `ui/popover.tsx`, `index.ts` and `theme.css`. Then `git mv packages/ui/src/index.ts
       packages/ui/src/theme.ts`.
@@ -40,7 +40,7 @@ The `testing` context has the full rules. It wins over any other test instructio
   - **Expected Output**: Only R (rename) lines for packages/theme/* -> packages/ui/*
   - **Validation**: git status shows renames, no M lines; packages/theme does not exist
 <!-- opsx:tdd:1.1:end -->
-- [ ] 1.2 `git mv` the feedback source into the same tree (D1, D2): `src/lib/feedback.ts`,
+- [x] 1.2 `git mv` the feedback source into the same tree (D1, D2): `src/lib/feedback.ts`,
       `src/components/FeedbackButton.tsx`, `FeedbackDialog.tsx`, `FeedbackDialog.test.tsx`,
       `src/ui/dialog.tsx`, `src/ui/textarea.tsx`, `src/ui/tooltip.tsx`, and
       `src/index.ts` -> `packages/ui/src/feedback.ts`. Delete the rest of `packages/feedback`:
@@ -51,7 +51,7 @@ The `testing` context has the full rules. It wins over any other test instructio
   - **Expected Output**: R lines for the 8 moved files, D lines for button.tsx, package.json, README.md, LICENSE, tsconfig.build.json
   - **Validation**: ls packages exits with chat, chat-contract, ui only
 <!-- opsx:tdd:1.2:end -->
-- [ ] 1.3 Commit the moves alone before any content edit, so `git log --follow` and review see
+- [x] 1.3 Commit the moves alone before any content edit, so `git log --follow` and review see
       renames (R5).
 
 ## 2. Make packages/ui the package
@@ -64,9 +64,9 @@ The `testing` context has the full rules. It wins over any other test instructio
 <!-- opsx:phase-summary:2:end -->
 
 
-- [ ] 2.1 Add `packages/ui/src/index.ts` with the two `export *` lines of D3. Change the first
+- [x] 2.1 Add `packages/ui/src/index.ts` with the two `export *` lines of D3. Change the first
       comment line of `packages/ui/src/theme.ts` to name `@shadowsongs-hub/ui/theme`.
-- [ ] 2.2 Edit `packages/ui/package.json` as D4 says: name, version `0.1.0`, description,
+- [x] 2.2 Edit `packages/ui/package.json` as D4 says: name, version `0.1.0`, description,
       keywords, `exports` with `.`, `./theme`, `./theme.css`, `./feedback`, `./package.json`,
       `repository.directory`.
 <!-- opsx:tdd:2.2:begin -->
@@ -75,9 +75,9 @@ The `testing` context has the full rules. It wins over any other test instructio
   - **Validation**: Build exits 0; the smoke builds of 6.2 resolve each export
   - **Note**: No unit test for the export map: the fixture builds prove it (design D8, D11).
 <!-- opsx:tdd:2.2:end -->
-- [ ] 2.3 Edit the header comment of `packages/ui/src/theme.css` to name
+- [x] 2.3 Edit the header comment of `packages/ui/src/theme.css` to name
       `@shadowsongs-hub/ui/theme.css` (D10).
-- [ ] 2.4 Rewrite `packages/ui/README.md` from both old READMEs, with the sections of D10.
+- [x] 2.4 Rewrite `packages/ui/README.md` from both old READMEs, with the sections of D10.
 
 ## 3. Release config and scripts
 
@@ -89,8 +89,8 @@ The `testing` context has the full rules. It wins over any other test instructio
 <!-- opsx:phase-summary:3:end -->
 
 
-- [ ] 3.1 Edit `release-please-config.json` and `.release-please-manifest.json` (D5).
-- [ ] 3.2 Edit `scripts/release-please-config.ts` and update the data in
+- [x] 3.1 Edit `release-please-config.json` and `.release-please-manifest.json` (D5).
+- [x] 3.2 Edit `scripts/release-please-config.ts` and update the data in
       `scripts/release-please-config.test.ts` (D5, D11).
 <!-- opsx:tdd:3.2:begin -->
   - **Input**: pnpm vitest run scripts/release-please-config.test.ts
@@ -101,7 +101,7 @@ The `testing` context has the full rules. It wins over any other test instructio
     - TC2: checkLinkedVersions with a linked group that names ui → a problem naming component "ui"
     - TC3: checkManifestVersions with packages/ui 0.1.0 in manifest and package.json → no problems; manifest 0.2.0 vs package.json 0.1.0 → a problem naming packages/ui and both values
 <!-- opsx:tdd:3.2:end -->
-- [ ] 3.3 Edit `scripts/check-versions.ts` and `scripts/check-versions.test.ts` (D7, D11).
+- [x] 3.3 Edit `scripts/check-versions.ts` and `scripts/check-versions.test.ts` (D7, D11).
 <!-- opsx:tdd:3.3:begin -->
   - **Input**: pnpm vitest run scripts/check-versions.test.ts && pnpm lint
   - **Expected Output**: Tests pass; lint prints chat 0.18.0, chat-contract 0.18.0, ui 0.1.0
@@ -111,7 +111,7 @@ The `testing` context has the full rules. It wins over any other test instructio
     - TC2: covered by the existing chat-pair mismatch test (unchanged)
     - TC3: a ui manifest with no version, or a missing ui manifest → not ok, message names that path
 <!-- opsx:tdd:3.3:end -->
-- [ ] 3.4 Edit `scripts/release-plan.ts` and `scripts/release-plan.test.ts` (D7, D11).
+- [x] 3.4 Edit `scripts/release-plan.ts` and `scripts/release-plan.test.ts` (D7, D11).
 <!-- opsx:tdd:3.4:begin -->
   - **Input**: pnpm vitest run scripts/release-plan.test.ts
   - **Expected Output**: All tests pass
@@ -121,7 +121,7 @@ The `testing` context has the full rules. It wins over any other test instructio
     - TC2: an E401 on ui only → plan not ok, message names @shadowsongs-hub/ui@0.1.0
     - TC3: PUBLISH_ORDER keys → [chatContract, chat, ui]
 <!-- opsx:tdd:3.4:end -->
-- [ ] 3.5 Edit `scripts/smoke.ts`, `scripts/smoke.test.ts` and `scripts/pack-chat.ts` (D7, D11).
+- [x] 3.5 Edit `scripts/smoke.ts`, `scripts/smoke.test.ts` and `scripts/pack-chat.ts` (D7, D11).
 <!-- opsx:tdd:3.5:begin -->
   - **Input**: pnpm vitest run scripts/smoke.test.ts
   - **Expected Output**: All tests pass
@@ -131,8 +131,8 @@ The `testing` context has the full rules. It wins over any other test instructio
     - TC2: --from registry missing --chat-version or --ui-version → error names the missing flag; --theme-version → error 'Unknown argument'
     - TC3: findTarballs with no ui tarball, or two ui tarballs → SmokeError naming @shadowsongs-hub/ui
 <!-- opsx:tdd:3.5:end -->
-- [ ] 3.6 Edit `scripts/playground.ts` (D7).
-- [ ] 3.7 Regenerate `pnpm-lock.yaml` with `pnpm install`, then confirm
+- [x] 3.6 Edit `scripts/playground.ts` (D7).
+- [x] 3.7 Regenerate `pnpm-lock.yaml` with `pnpm install`, then confirm
       `pnpm install --frozen-lockfile` passes (R2).
 <!-- opsx:tdd:3.7:begin -->
   - **Input**: pnpm install && pnpm install --frozen-lockfile
@@ -150,10 +150,10 @@ The `testing` context has the full rules. It wins over any other test instructio
 <!-- opsx:phase-summary:4:end -->
 
 
-- [ ] 4.1 Edit `smoke/vite/src/App.tsx` and `smoke/vite/src/index.css` (D8).
-- [ ] 4.2 Edit `smoke/next/src/app/page.tsx`, `smoke/next/src/app/layout.tsx` and
+- [x] 4.1 Edit `smoke/vite/src/App.tsx` and `smoke/vite/src/index.css` (D8).
+- [x] 4.2 Edit `smoke/next/src/app/page.tsx`, `smoke/next/src/app/layout.tsx` and
       `smoke/next/src/app/globals.css` (D8).
-- [ ] 4.3 Edit `playground/src/App.tsx`, `playground/src/index.css` and
+- [x] 4.3 Edit `playground/src/App.tsx`, `playground/src/index.css` and
       `playground/vite.config.ts` (D8). Do not touch `playground/pnpm-lock.yaml`.
 
 ## 5. Workflows and docs
@@ -166,18 +166,18 @@ The `testing` context has the full rules. It wins over any other test instructio
 <!-- opsx:phase-summary:5:end -->
 
 
-- [ ] 5.1 Edit `.github/workflows/release.yml`: the Playwright step in `publish`, the
+- [x] 5.1 Edit `.github/workflows/release.yml`: the Playwright step in `publish`, the
       `ui_version` output, the `--ui-version` smoke flags and the header comment (D9).
 <!-- opsx:tdd:5.1:begin -->
   - **Input**: Read the diff of .github/workflows/release.yml
   - **Expected Output**: The publish job runs pnpm exec playwright install --with-deps chromium before pnpm lint; outputs and smoke steps use ui_version and --ui-version
   - **Validation**: git grep -n 'theme_version\|feedback_version\|--theme-version\|--feedback-version' prints nothing
 <!-- opsx:tdd:5.1:end -->
-- [ ] 5.2 Edit the header comment of `.github/workflows/release-please.yml` and the example in
+- [x] 5.2 Edit the header comment of `.github/workflows/release-please.yml` and the example in
       `.github/PULL_REQUEST_TEMPLATE.md` (D10).
-- [ ] 5.3 Edit `README.md`, `AGENTS.md`, `docs/chat-package.md` and the "Theme variables" section
+- [x] 5.3 Edit `README.md`, `AGENTS.md`, `docs/chat-package.md` and the "Theme variables" section
       of `packages/chat/README.md` (D10).
-- [ ] 5.4 Check that no file outside a `CHANGELOG.md` names the old packages or paths:
+- [x] 5.4 Check that no file outside a `CHANGELOG.md` names the old packages or paths:
       `git grep -nE '@shadowsongs-hub/(theme|feedback)\b|packages/(theme|feedback)\b' -- ':!**/CHANGELOG.md' ':!specs/'`
       prints nothing.
 <!-- opsx:tdd:5.4:begin -->
@@ -196,7 +196,7 @@ The `testing` context has the full rules. It wins over any other test instructio
 <!-- opsx:phase-summary:6:end -->
 
 
-- [ ] 6.1 Run `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck`, `pnpm test`,
+- [x] 6.1 Run `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck`, `pnpm test`,
       `pnpm -r build` and `pnpm build`. All pass. `pnpm -r build` writes
       `packages/ui/dist/index.js`, `theme.js`, `feedback.js`, their `.d.ts` files and `theme.css`.
 <!-- opsx:tdd:6.1:begin -->
@@ -204,7 +204,7 @@ The `testing` context has the full rules. It wins over any other test instructio
   - **Expected Output**: Every command exits 0; the playground check prints all 17 themes found
   - **Validation**: Zero failures
 <!-- opsx:tdd:6.1:end -->
-- [ ] 6.2 Run `pnpm smoke:next`, then `pnpm tsx scripts/smoke.ts vite --from .registry-build`.
+- [x] 6.2 Run `pnpm smoke:next`, then `pnpm tsx scripts/smoke.ts vite --from .registry-build`.
       Both builds pass, which resolves the `.`, `./theme`, `./feedback` and `./theme.css`
       exports (D8).
 <!-- opsx:tdd:6.2:begin -->
