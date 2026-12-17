@@ -5,14 +5,13 @@ here depends on a tool or a private rule set.
 
 ## What this repo is
 
-Four React UI packages for agent chat apps, published to npmjs.org under the `@shadowsongs-hub` scope:
+Three React UI packages for agent chat apps, published to npmjs.org under the `@shadowsongs-hub` scope:
 
 | Package | Path | Version rule |
 |---|---|---|
 | `@shadowsongs-hub/chat` | `packages/chat` | Released together with chat-contract |
 | `@shadowsongs-hub/chat-contract` | `packages/chat-contract` | Released together with chat |
-| `@shadowsongs-hub/theme` | `packages/theme` | Its own version |
-| `@shadowsongs-hub/feedback` | `packages/feedback` | Its own version |
+| `@shadowsongs-hub/ui` | `packages/ui` | Its own version; exports `.`, `./theme`, `./theme.css`, `./feedback` |
 
 The README files are the consumer documents. `docs/chat-package.md` describes the release flow.
 
@@ -55,7 +54,7 @@ Browser tests need Chromium. Install it with `pnpm exec playwright install --wit
 - Use Conventional Commits: `feat`, `fix`, `docs`, `test`, `ci`, `chore`, `refactor`. Use a scope when it helps,
   such as `feat(chat): ...`.
 - A `feat` or `fix` that changes a package directory opens a release pull request through release-please.
-- Commits outside the four package directories release nothing.
+- Commits outside the three package directories release nothing.
 - Add a `Release-As: x.y.z` footer to force a version.
 - A pull request needs lint, typecheck, tests and the builds to pass. CI runs them on `ubuntu-latest`.
 - Keep changes to the scope of the request. Do not add unrelated cleanup to the same change.

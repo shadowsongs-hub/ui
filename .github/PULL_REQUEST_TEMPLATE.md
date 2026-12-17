@@ -4,7 +4,7 @@
 
 ## Title
 
-Use a Conventional Commit title, such as `feat(chat): ...` or `fix(theme): ...`. release-please reads it to
+Use a Conventional Commit title, such as `feat(chat): ...` or `fix(ui): ...`. release-please reads it to
 set the version.
 
 ## Checklist
