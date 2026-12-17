@@ -1,4 +1,4 @@
-import { resolveThemeConfig, themeInitScript } from "@shadowsongs-hub/theme";
+import { resolveThemeConfig, themeInitScript } from "@shadowsongs-hub/ui/theme";
 import type { ReactNode } from "react";
 
 import "./globals.css";

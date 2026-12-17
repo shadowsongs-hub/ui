@@ -4,8 +4,8 @@ import react from "@vitejs/plugin-react";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 
-// The theme package is installed from its packed tarball (`pnpm playground` installs it into .playground/).
-import { resolveThemeConfig, themeInitScript } from "@shadowsongs-hub/theme";
+// The ui package is installed from its packed tarball (`pnpm playground` installs it into .playground/).
+import { resolveThemeConfig, themeInitScript } from "@shadowsongs-hub/ui/theme";
 
 /** Puts the init script in <head>, so the stored theme paints before the app loads. */
 function themeInit(): Plugin {
