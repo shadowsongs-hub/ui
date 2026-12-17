@@ -28,12 +28,8 @@
         }
       ]
     },
-    "packages/theme": {
-      "component": "theme",
-      "changelog-path": "CHANGELOG.md"
-    },
-    "packages/feedback": {
-      "component": "feedback",
+    "packages/ui": {
+      "component": "ui",
       "changelog-path": "CHANGELOG.md"
     }
   },

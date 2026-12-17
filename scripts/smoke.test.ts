@@ -13,32 +13,21 @@ describe("parseSmokeArgs", () => {
     });
   });
 
-  it("TC1: the registry with one version per UI package", () => {
+  it("TC1: the registry with one version per package", () => {
     expect(
-      parseSmokeArgs([
-        "docker",
-        "--from",
-        "registry",
-        "--chat-version",
-        "0.18.0",
-        "--theme-version",
-        "0.1.0",
-        "--feedback-version",
-        "0.1.0",
-      ]),
+      parseSmokeArgs(["docker", "--from", "registry", "--chat-version", "0.18.0", "--ui-version", "0.1.0"]),
     ).toEqual({
       ok: true,
       args: {
         fixture: "docker",
-        source: { kind: "registry", versions: { chat: "0.18.0", theme: "0.1.0", feedback: "0.1.0" } },
+        source: { kind: "registry", versions: { chat: "0.18.0", ui: "0.1.0" } },
       },
     });
   });
 
   it.each([
-    ["--chat-version", ["--theme-version", "0.1.0", "--feedback-version", "0.1.0"]],
-    ["--theme-version", ["--chat-version", "0.18.0", "--feedback-version", "0.1.0"]],
-    ["--feedback-version", ["--chat-version", "0.18.0", "--theme-version", "0.1.0"]],
+    ["--chat-version", ["--ui-version", "0.1.0"]],
+    ["--ui-version", ["--chat-version", "0.18.0"]],
   ])("TC2: --from registry without %s → error naming that flag, with usage", (flag, rest) => {
     const result = parseSmokeArgs(["vite", "--from", "registry", ...rest]);
     expect(result.ok).toBe(false);
@@ -87,9 +76,7 @@ describe("parseSmokeArgs", () => {
       "registry",
       "--chat-version",
       "0.18.0",
-      "--theme-version",
-      "0.1.0",
-      "--feedback-version",
+      "--ui-version",
       "1.x",
     ]);
     expect(bad.ok).toBe(false);
@@ -100,9 +87,8 @@ describe("parseSmokeArgs", () => {
 describe("findTarballs", () => {
   const CHAT = "shadowsongs-hub-chat-0.1.0.tgz";
   const CONTRACT = "shadowsongs-hub-chat-contract-0.1.0.tgz";
-  const THEME = "shadowsongs-hub-theme-0.1.0.tgz";
-  const FEEDBACK = "shadowsongs-hub-feedback-0.1.0.tgz";
-  const ALL = [CHAT, CONTRACT, THEME, FEEDBACK];
+  const UI = "shadowsongs-hub-ui-0.1.0.tgz";
+  const ALL = [CHAT, CONTRACT, UI];
   let dir: string;
 
   beforeEach(() => {
@@ -117,20 +103,20 @@ describe("findTarballs", () => {
     {
       case: "TC1: one tarball per package, chat-contract ignored → one path each, in SMOKE_PACKAGES order",
       files: ALL,
-      names: [CHAT, THEME, FEEDBACK],
+      names: [CHAT, UI],
       error: undefined,
     },
     {
-      case: "TC2: no feedback tarball → error names @shadowsongs-hub/feedback",
-      files: [CHAT, CONTRACT, THEME],
+      case: "TC3: no ui tarball → error names @shadowsongs-hub/ui",
+      files: [CHAT, CONTRACT],
       names: undefined,
-      error: "@shadowsongs-hub/feedback",
+      error: "@shadowsongs-hub/ui",
     },
     {
-      case: "TC2: two theme tarballs → error names @shadowsongs-hub/theme",
-      files: [...ALL, "shadowsongs-hub-theme-0.2.0.tgz"],
+      case: "TC3: two ui tarballs → error names @shadowsongs-hub/ui",
+      files: [...ALL, "shadowsongs-hub-ui-0.2.0.tgz"],
       names: undefined,
-      error: "@shadowsongs-hub/theme",
+      error: "@shadowsongs-hub/ui",
     },
   ])("$case", ({ files, names, error }) => {
     for (const file of files) writeFileSync(join(dir, file), "");

@@ -10,10 +10,10 @@ import {
   checkPackages,
 } from "./release-please-config";
 
-/** The package.json version of each of the four packages, by path. */
+/** The package.json version of each of the three packages, by path. */
 function packageVersionsFromFiles(): Record<string, string> {
   const versions: Record<string, string> = {};
-  for (const path of ["packages/chat", "packages/chat-contract", "packages/theme", "packages/feedback"]) {
+  for (const path of ["packages/chat", "packages/chat-contract", "packages/ui"]) {
     versions[path] = (readJson(resolve(ROOT, path, "package.json")) as { version: string }).version;
   }
   return versions;
@@ -33,8 +33,7 @@ function validConfig(): Record<string, unknown> {
     packages: {
       "packages/chat-contract": { component: "chat-contract", "changelog-path": "CHANGELOG.md" },
       "packages/chat": { component: "chat", "changelog-path": "CHANGELOG.md" },
-      "packages/theme": { component: "theme", "changelog-path": "CHANGELOG.md" },
-      "packages/feedback": { component: "feedback", "changelog-path": "CHANGELOG.md" },
+      "packages/ui": { component: "ui", "changelog-path": "CHANGELOG.md" },
     },
     plugins: [{ type: "linked-versions", groupName: "chat", components: ["chat", "chat-contract"] }],
     "changelog-sections": validSections(),
@@ -102,7 +101,7 @@ describe("release-please config", () => {
   });
 
   describe("checkPackages", () => {
-    it.each(["packages/chat-contract", "packages/theme", "packages/feedback"])(
+    it.each(["packages/chat-contract", "packages/ui"])(
       "TC2: config without %s fails and names it",
       (path) => {
         const config = validConfig();
@@ -145,13 +144,13 @@ describe("release-please config", () => {
       expect(problems).toContain("chat-contract");
     });
 
-    it("TC3: a linked-versions plugin that names theme fails and names theme", () => {
+    it("TC3: a linked-versions plugin that names ui fails and names ui", () => {
       const config = validConfig();
       config.plugins = [
-        { type: "linked-versions", groupName: "chat", components: ["chat", "chat-contract", "theme"] },
+        { type: "linked-versions", groupName: "chat", components: ["chat", "chat-contract", "ui"] },
       ];
       const problems = checkLinkedVersions(config).join("\n");
-      expect(problems).toContain('names component "theme"');
+      expect(problems).toContain('names component "ui"');
     });
   });
 
@@ -191,14 +190,12 @@ describe("release-please config", () => {
     const manifest = {
       "packages/chat": "0.18.0",
       "packages/chat-contract": "0.18.0",
-      "packages/theme": "0.1.0",
-      "packages/feedback": "0.1.0",
+      "packages/ui": "0.1.0",
     };
     const matching = {
       "packages/chat": "0.18.0",
       "packages/chat-contract": "0.18.0",
-      "packages/theme": "0.1.0",
-      "packages/feedback": "0.1.0",
+      "packages/ui": "0.1.0",
     };
 
     it("TC6: manifest versions that differ from each other fail and name both", () => {
@@ -216,17 +213,17 @@ describe("release-please config", () => {
       expect(problems).toContain("0.18.1");
     });
 
-    it("TC4: theme manifest 0.2.0 with theme package.json 0.1.0 fails and names both values", () => {
+    it("TC4: ui manifest 0.2.0 with ui package.json 0.1.0 fails and names both values", () => {
       const problems = checkManifestVersions(
-        { ...manifest, "packages/theme": "0.2.0" },
+        { ...manifest, "packages/ui": "0.2.0" },
         matching,
       ).join("\n");
       expect(problems).toContain("0.2.0");
       expect(problems).toContain("0.1.0");
-      expect(problems).toContain("packages/theme");
+      expect(problems).toContain("packages/ui");
     });
 
-    it("TC4: chat 0.18.0 and theme 0.1.0, each matching its package.json, pass", () => {
+    it("TC4: chat 0.18.0 and ui 0.1.0, each matching its package.json, pass", () => {
       expect(checkManifestVersions(manifest, matching)).toEqual([]);
     });
   });

@@ -21,13 +21,12 @@ function manifest(name: string, body: Record<string, unknown>): string {
   return path;
 }
 
-/** Writes the four manifests with the given versions. Pass `null` to leave one without a version. */
-function fourManifests(versions: Partial<Record<PackageKey, string | null>> = {}): Record<PackageKey, string> {
+/** Writes the three manifests with the given versions. Pass `null` to leave one without a version. */
+function threeManifests(versions: Partial<Record<PackageKey, string | null>> = {}): Record<PackageKey, string> {
   const base: Record<PackageKey, string | null> = {
     chat: "0.18.0",
     chatContract: "0.18.0",
-    theme: "0.1.0",
-    feedback: "0.1.0",
+    ui: "0.1.0",
     ...versions,
   };
   const paths = {} as Record<PackageKey, string>;
@@ -39,15 +38,15 @@ function fourManifests(versions: Partial<Record<PackageKey, string | null>> = {}
 }
 
 describe("checkVersions", () => {
-  it("TC1: chat pair at 0.18.0 and independent theme and feedback at 0.1.0 pass, one version per package", () => {
-    expect(checkVersions(fourManifests())).toEqual({
+  it("TC1: chat pair at 0.18.0 and independent ui at 0.1.0 pass, one version per package", () => {
+    expect(checkVersions(threeManifests())).toEqual({
       ok: true,
-      versions: { chat: "0.18.0", chatContract: "0.18.0", theme: "0.1.0", feedback: "0.1.0" },
+      versions: { chat: "0.18.0", chatContract: "0.18.0", ui: "0.1.0" },
     });
   });
 
   it("TC2: differing chat pair versions fail and the message names both", () => {
-    const paths = fourManifests({ chatContract: "0.1.0" });
+    const paths = threeManifests({ chatContract: "0.1.0" });
     const result = checkVersions(paths);
     expect(result.ok).toBe(false);
     if (result.ok) return;
@@ -58,27 +57,27 @@ describe("checkVersions", () => {
   });
 
   it("TC3: a manifest without a version fails", () => {
-    const paths = fourManifests({ chat: null });
+    const paths = threeManifests({ chat: null });
     const result = checkVersions(paths);
     expect(result.ok).toBe(false);
     if (result.ok) return;
     expect(result.message).toContain(`${paths.chat} has no version field`);
   });
 
-  it("TC3: a theme manifest without a version, or a missing feedback manifest, fails and names that path", () => {
-    const noVersion = fourManifests({ theme: null });
+  it("TC3: a ui manifest without a version, or a missing ui manifest, fails and names that path", () => {
+    const noVersion = threeManifests({ ui: null });
     const noVersionResult = checkVersions(noVersion);
     expect(noVersionResult.ok).toBe(false);
-    if (!noVersionResult.ok) expect(noVersionResult.message).toContain(noVersion.theme);
+    if (!noVersionResult.ok) expect(noVersionResult.message).toContain(noVersion.ui);
 
     const missing = join(dir, "missing", "package.json");
-    const missingResult = checkVersions({ ...fourManifests(), feedback: missing });
+    const missingResult = checkVersions({ ...threeManifests(), ui: missing });
     expect(missingResult.ok).toBe(false);
     if (!missingResult.ok) expect(missingResult.message).toContain(missing);
   });
 
   it("TC4: a missing manifest fails and names its path", () => {
-    const paths = fourManifests();
+    const paths = threeManifests();
     const missing = join(dir, "missing", "package.json");
     const result = checkVersions({ ...paths, chatContract: missing });
     expect(result.ok).toBe(false);

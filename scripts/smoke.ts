@@ -3,12 +3,11 @@
  * fixture builds an image from the Vite fixture with the registry packages installed.
  *
  * Usage: tsx scripts/smoke.ts <vite|next|docker> --from <tarball-dir|registry>
- *          [--chat-version <v> --theme-version <v> --feedback-version <v>]
+ *          [--chat-version <v> --ui-version <v>]
  *
- * `--from <dir>` installs the one chat, theme and feedback tarball in dir (`pnpm build` or
- * `pnpm smoke:next` writes them). `--from registry` installs `@shadowsongs-hub/chat`,
- * `@shadowsongs-hub/theme` and `@shadowsongs-hub/feedback` from npmjs.org, each at its own version.
- * No token is needed. The three versions are required with registry.
+ * `--from <dir>` installs the one chat and ui tarball in dir (`pnpm build` or `pnpm smoke:next`
+ * writes them). `--from registry` installs `@shadowsongs-hub/chat` and `@shadowsongs-hub/ui` from
+ * npmjs.org, each at its own version. No token is needed. Both versions are required with registry.
  */
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -20,11 +19,10 @@ import { tarballPatternFor } from "./pack-chat.ts";
 
 export const FIXTURES = ["vite", "next", "docker"] as const;
 export type Fixture = (typeof FIXTURES)[number];
-/** The version of each UI package to install from the registry. Chat and theme differ, so each has its own. */
+/** The version of each package to install from the registry. Chat and ui differ, so each has its own. */
 export interface RegistryVersions {
   readonly chat: string;
-  readonly theme: string;
-  readonly feedback: string;
+  readonly ui: string;
 }
 export type Source = { kind: "dir"; dir: string } | { kind: "registry"; versions: RegistryVersions };
 export interface SmokeArgs {
@@ -34,13 +32,12 @@ export interface SmokeArgs {
 
 export const USAGE =
   "Usage: tsx scripts/smoke.ts <vite|next|docker> --from <tarball-dir|registry> " +
-  "[--chat-version <v> --theme-version <v> --feedback-version <v>]";
+  "[--chat-version <v> --ui-version <v>]";
 const VERSION = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
 /** The flag that carries each registry version, by the key it fills in RegistryVersions. */
 const VERSION_FLAGS = {
   "--chat-version": "chat",
-  "--theme-version": "theme",
-  "--feedback-version": "feedback",
+  "--ui-version": "ui",
 } as const;
 
 export type ParseResult = { ok: true; args: SmokeArgs } | { ok: false; error: string };
@@ -76,7 +73,7 @@ export function parseSmokeArgs(argv: readonly string[]): ParseResult {
       const value = given[VERSION_FLAGS[flag]]!;
       if (!VERSION.test(value)) return fail(`"${value}" is not a version such as 0.1.0.`);
     }
-    const versions: RegistryVersions = { chat: given.chat!, theme: given.theme!, feedback: given.feedback! };
+    const versions: RegistryVersions = { chat: given.chat!, ui: given.ui! };
     return { ok: true, args: { fixture, source: { kind: "registry", versions } } };
   }
   const used = versionFlags.filter((flag) => given[VERSION_FLAGS[flag]] !== undefined);
@@ -113,10 +110,9 @@ const SMOKE_DIR = resolve(ROOT, "smoke");
 const WORK_DIR = resolve(ROOT, ".smoke");
 const CHAT_MANIFEST = resolve(ROOT, "packages/chat/package.json");
 const CHAT_NAME = "@shadowsongs-hub/chat";
-const THEME_NAME = "@shadowsongs-hub/theme";
-const FEEDBACK_NAME = "@shadowsongs-hub/feedback";
+const UI_NAME = "@shadowsongs-hub/ui";
 /** The packages each fixture installs. Chat-contract is not installed: no fixture imports it. */
-export const SMOKE_PACKAGES = [CHAT_NAME, THEME_NAME, FEEDBACK_NAME];
+export const SMOKE_PACKAGES = [CHAT_NAME, UI_NAME];
 const EXCLUDED = new Set(["node_modules", "dist", ".next"]);
 /** The peer ranges the chat package declares, as `name@range` specs for pnpm add. */
 export function peerSpecs(manifestPath: string = CHAT_MANIFEST): string[] {
@@ -153,15 +149,15 @@ export function findTarballs(dir: string, names: readonly string[]): string[] {
   return paths;
 }
 
-/** Installs the three packages and the peers into a fresh fixture copy. */
+/** Installs the two packages and the peers into a fresh fixture copy. */
 function installInto(appDir: string, source: Source): void {
   const peers = peerSpecs();
   run("pnpm", ["install", "--ignore-workspace"], appDir);
   if (source.kind === "dir") {
     run("pnpm", ["add", ...findTarballs(source.dir, SMOKE_PACKAGES), ...peers, "--ignore-workspace"], appDir);
   } else {
-    const { chat, theme, feedback } = source.versions;
-    const specs = [`${CHAT_NAME}@${chat}`, `${THEME_NAME}@${theme}`, `${FEEDBACK_NAME}@${feedback}`];
+    const { chat, ui } = source.versions;
+    const specs = [`${CHAT_NAME}@${chat}`, `${UI_NAME}@${ui}`];
     run("pnpm", ["add", ...specs, ...peers, "--ignore-workspace"], appDir);
   }
 }
@@ -198,8 +194,8 @@ function buildApp(fixture: "vite" | "next", source: Source): string {
 // ---- Docker ---------------------------------------------------------------------------------
 
 /**
- * Writes the Vite fixture plus the Docker fixture into the build context, with the three UI
- * packages pinned to their registry versions. Nothing is copied in: the image installs them from
+ * Writes the Vite fixture plus the Docker fixture into the build context, with the two packages
+ * pinned to their registry versions. Nothing is copied in: the image installs them from
  * npmjs.org.
  */
 function prepareDockerContext(versions: RegistryVersions): string {
@@ -209,8 +205,7 @@ function prepareDockerContext(versions: RegistryVersions): string {
   const pkgPath = join(ctx, "package.json");
   const pkg = JSON.parse(readFileSync(pkgPath, "utf8")) as { dependencies: Record<string, string> };
   pkg.dependencies[CHAT_NAME] = versions.chat;
-  pkg.dependencies[THEME_NAME] = versions.theme;
-  pkg.dependencies[FEEDBACK_NAME] = versions.feedback;
+  pkg.dependencies[UI_NAME] = versions.ui;
   for (const spec of peerSpecs()) {
     const at = spec.lastIndexOf("@");
     pkg.dependencies[spec.slice(0, at)] = spec.slice(at + 1);

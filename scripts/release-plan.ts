@@ -1,10 +1,10 @@
 /**
- * Decides what the release workflow publishes. For each of the four packages, in publish order, it
+ * Decides what the release workflow publishes. For each of the three packages, in publish order, it
  * asks the npmjs.org registry whether that package's own version exists. It fails, and publishes
  * nothing, when the registry answers with anything other than "published" or "not found".
  *
- * Usage: tsx scripts/release-plan.ts   (CI; writes published, to_publish, chat_version, theme_version
- * and feedback_version to $GITHUB_OUTPUT)
+ * Usage: tsx scripts/release-plan.ts   (CI; writes published, to_publish, chat_version and ui_version
+ * to $GITHUB_OUTPUT)
  */
 import { spawnSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
@@ -16,13 +16,12 @@ export const REGISTRY = "https://registry.npmjs.org";
 
 /**
  * The packages in publish order. chat-contract goes first because chat is consumed alongside it.
- * theme and feedback have no dependency on chat or on each other.
+ * ui has no dependency on chat or on chat-contract.
  */
 export const PUBLISH_ORDER = [
   { key: "chatContract", name: "@shadowsongs-hub/chat-contract", dir: "packages/chat-contract" },
   { key: "chat", name: "@shadowsongs-hub/chat", dir: "packages/chat" },
-  { key: "theme", name: "@shadowsongs-hub/theme", dir: "packages/theme" },
-  { key: "feedback", name: "@shadowsongs-hub/feedback", dir: "packages/feedback" },
+  { key: "ui", name: "@shadowsongs-hub/ui", dir: "packages/ui" },
 ] as const satisfies ReadonlyArray<{ key: PackageKey; name: string; dir: string }>;
 
 /** What `npm view <name>@<version> version` returned for one package, and the version asked for. */
@@ -106,7 +105,6 @@ if (isMain) {
     published: plan.toPublish.length > 0 ? "true" : "false",
     to_publish: plan.toPublish.join(" "),
     chat_version: versions.versions.chat,
-    theme_version: versions.versions.theme,
-    feedback_version: versions.versions.feedback,
+    ui_version: versions.versions.ui,
   });
 }

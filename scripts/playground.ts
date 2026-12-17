@@ -1,6 +1,5 @@
 /**
- * Installs the packed `@shadowsongs-hub/chat`, `@shadowsongs-hub/theme` and `@shadowsongs-hub/feedback`
- * packages into a fresh copy of the blank app in playground/, then:
+ * Installs the packed `@shadowsongs-hub/chat` and `@shadowsongs-hub/ui` packages into a fresh copy of the blank app in playground/, then:
  * `check` runs its typecheck, tests and build, and asserts that the CSS has all 17 themes, the
  * typography rules, the chat's own classes and the theme's utilities.
  * `dev` starts the Vite dev server.
@@ -12,14 +11,13 @@ import { fileURLToPath } from "node:url";
 
 import { CHAT_ONLY_CLASS } from "./chat-css";
 import { packPackage } from "./pack-chat";
-import { parseCustomProperties } from "../packages/theme/src/lib/tokens";
-import { THEMES } from "../packages/theme/src/lib/themes";
+import { parseCustomProperties } from "../packages/ui/src/lib/tokens";
+import { THEMES } from "../packages/ui/src/lib/themes";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const BUILD_DIR = resolve(ROOT, ".registry-build");
 const CHAT_DIR = resolve(ROOT, "packages/chat");
-const THEME_DIR = resolve(ROOT, "packages/theme");
-const FEEDBACK_DIR = resolve(ROOT, "packages/feedback");
+const UI_DIR = resolve(ROOT, "packages/ui");
 const APP_DIR = resolve(ROOT, ".playground");
 
 
@@ -39,15 +37,14 @@ function filesUnder(dir: string): string[] {
 }
 
 /**
- * Builds and packs the chat, theme and feedback packages, copies playground/ to a fresh
+ * Builds and packs the chat and ui packages, copies playground/ to a fresh
  * .playground/, and installs them. The workspace tarballs go in last, so the lockfile in
  * playground/ never names them.
  */
 function installPackages(): void {
   rmSync(BUILD_DIR, { recursive: true, force: true });
   const chatTarball = packPackage(CHAT_DIR, BUILD_DIR);
-  const themeTarball = packPackage(THEME_DIR, BUILD_DIR);
-  const feedbackTarball = packPackage(FEEDBACK_DIR, BUILD_DIR);
+  const uiTarball = packPackage(UI_DIR, BUILD_DIR);
 
   rmSync(APP_DIR, { recursive: true, force: true });
   cpSync(resolve(ROOT, "playground"), APP_DIR, {
@@ -55,7 +52,7 @@ function installPackages(): void {
     filter: (src) => !["node_modules", "dist"].includes(basename(src)),
   });
   run("pnpm", ["install", "--ignore-workspace", "--frozen-lockfile"], APP_DIR);
-  run("pnpm", ["add", chatTarball, themeTarball, feedbackTarball, "--ignore-workspace"], APP_DIR);
+  run("pnpm", ["add", chatTarball, uiTarball, "--ignore-workspace"], APP_DIR);
 }
 
 /** Asserts that the built CSS has a rule for every theme, the Nord background colour, typography, the chat's classes and the theme's utilities. */
@@ -71,7 +68,7 @@ function assertBuiltCss(): void {
   );
   if (missing.length > 0) throw new Error(`Built CSS has no rule for: ${missing.join(", ")}`);
 
-  const themeCss = readFileSync(resolve(THEME_DIR, "src/theme.css"), "utf8");
+  const themeCss = readFileSync(resolve(UI_DIR, "src/theme.css"), "utf8");
   const nord = parseCustomProperties(themeCss).get('[data-theme="nord"]')?.["--background"];
   if (nord === undefined || !css.toLowerCase().includes(nord.toLowerCase())) {
     throw new Error(`Built CSS does not contain the Nord background ${nord ?? "(missing)"}`);
