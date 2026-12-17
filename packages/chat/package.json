@@ -1,0 +1,62 @@
+{
+  "name": "@shadowsongs-hub/chat",
+  "version": "0.18.0",
+  "description": "Agent chat thread with markdown replies, tool lines and an NDJSON stream adapter for assistant-ui.",
+  "keywords": [
+    "react",
+    "shadcn",
+    "tailwind",
+    "chat",
+    "assistant-ui",
+    "ndjson",
+    "ai",
+    "agent"
+  ],
+  "homepage": "https://github.com/shadowsongs-hub/ui",
+  "bugs": {
+    "url": "https://github.com/shadowsongs-hub/ui/issues"
+  },
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json && tsx ../../scripts/rewrite-dts-extensions.ts dist"
+  },
+  "peerDependencies": {
+    "@assistant-ui/react": "^0.15.31",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "dependencies": {
+    "@assistant-ui/react-markdown": "^0.14.24",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.0",
+    "lucide-react": "^1.61.0",
+    "prism-react-renderer": "^2.4.1",
+    "radix-ui": "^1.8.1",
+    "remark-gfm": "^4.0.1"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shadowsongs-hub/ui.git",
+    "directory": "packages/chat"
+  }
+}

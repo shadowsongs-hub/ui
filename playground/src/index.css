@@ -1,0 +1,19 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@source "../node_modules/@shadowsongs-hub/chat/dist";
+@import "@shadowsongs-hub/theme/theme.css";
+@source "../node_modules/@shadowsongs-hub/theme/dist";
+@source "../node_modules/@shadowsongs-hub/feedback/dist";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}

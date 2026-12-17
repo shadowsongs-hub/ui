@@ -1,0 +1,28 @@
+name: release-please
+# Raises versions from Conventional Commits and opens release PRs for the four UI packages:
+# packages/chat and packages/chat-contract release together (linked), while packages/theme and
+# packages/feedback each release on their own. It does NOT publish. release.yml publishes on the
+# push that merging a release PR makes, to npmjs.org, and only when the NPM_PUBLISH_ENABLED
+# repository variable is "true". This job uses the default GITHUB_TOKEN, so the release PR
+# gets no CI. That is accepted because release.yml runs lint, typecheck, test and build before it
+# publishes.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+          target-branch: main

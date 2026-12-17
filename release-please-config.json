@@ -1,0 +1,34 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "release-type": "node",
+  "include-component-in-tag": true,
+  "include-v-in-tag": true,
+  "bump-minor-pre-major": true,
+  "bump-patch-for-minor-pre-major": false,
+  "separate-pull-requests": false,
+  "bootstrap-sha": "a8d49c7a744a294386d342c4db9722a8470470d7",
+  "packages": {
+    "packages/chat-contract": {
+      "component": "chat-contract",
+      "changelog-path": "CHANGELOG.md",
+      "extra-files": [{ "type": "generic", "path": "README.md" }]
+    },
+    "packages/chat": {
+      "component": "chat",
+      "changelog-path": "CHANGELOG.md",
+      "extra-files": [{ "type": "generic", "path": "README.md" }]
+    },
+    "packages/theme": { "component": "theme", "changelog-path": "CHANGELOG.md" },
+    "packages/feedback": { "component": "feedback", "changelog-path": "CHANGELOG.md" }
+  },
+  "plugins": [{ "type": "linked-versions", "groupName": "chat", "components": ["chat", "chat-contract"] }],
+  "changelog-sections": [
+    { "type": "feat", "section": "Features" },
+    { "type": "fix", "section": "Bug Fixes" },
+    { "type": "docs", "section": "Documentation", "hidden": true },
+    { "type": "refactor", "section": "Refactoring", "hidden": true },
+    { "type": "test", "section": "Tests", "hidden": true },
+    { "type": "chore", "section": "Chores", "hidden": true },
+    { "type": "ci", "section": "CI", "hidden": true }
+  ]
+}

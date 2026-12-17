@@ -1,0 +1,158 @@
+name: Release
+
+# Publishes the four UI packages (chat, chat-contract, theme, feedback) to npmjs.org. A push to main
+# publishes any package whose version is not yet on the registry, and does nothing when all four are
+# there. The chat pair is released together; theme and feedback each carry their own version.
+#
+# Publishing is gated by the repository variable NPM_PUBLISH_ENABLED. While it is not "true", the
+# publish job is skipped and the publish-disabled job prints a notice. To turn publishing on:
+#   1. Create the @shadowsongs-hub org on npmjs.com.
+#   2. Add a Trusted Publisher on npmjs.com for each package: this repository, workflow file
+#      release.yml. No npm token is stored anywhere; the job uses OIDC.
+#   3. Set the repository variable NPM_PUBLISH_ENABLED to true.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+# Read-only by default. Only the publish job adds id-token: write, for OIDC.
+permissions:
+  contents: read
+
+# One release at a time. A queued run waits instead of racing the one in progress.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    # workflow_dispatch can run on any branch. Publish only from main, and only when the gate is on.
+    if: github.ref == 'refs/heads/main' && vars.NPM_PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      published: ${{ steps.plan.outputs.published }}
+      chat_version: ${{ steps.plan.outputs.chat_version }}
+      theme_version: ${{ steps.plan.outputs.theme_version }}
+      feedback_version: ${{ steps.plan.outputs.feedback_version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm lint
+
+      - run: pnpm typecheck
+
+      - run: pnpm test
+
+      - run: pnpm -r build
+
+      - name: Decide what to publish
+        id: plan
+        run: pnpm tsx scripts/release-plan.ts
+
+      - name: Check npm supports Trusted Publishing
+        if: steps.plan.outputs.published == 'true'
+        run: |
+          version="$(npm --version)"
+          lowest="$(printf '%s\n11.5.1\n' "$version" | sort -V | head -n 1)"
+          if [ "$lowest" != "11.5.1" ]; then
+            echo "::error::npm $version is older than 11.5.1, the first npm with Trusted Publishing"
+            exit 1
+          fi
+
+      - name: Publish in order
+        if: steps.plan.outputs.published == 'true'
+        env:
+          TO_PUBLISH: ${{ steps.plan.outputs.to_publish }}
+        run: |
+          for dir in $TO_PUBLISH; do
+            (cd "$dir" && npm publish --provenance --access public)
+          done
+
+  publish-disabled:
+    if: github.ref == 'refs/heads/main' && vars.NPM_PUBLISH_ENABLED != 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - run: echo "::notice::Publishing to npmjs.org is off. Set the repository variable NPM_PUBLISH_ENABLED to true to turn it on."
+
+  verify-published:
+    needs: publish
+    if: needs.publish.outputs.published == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Install the published chat into Vite
+        env:
+          CHAT_VERSION: ${{ needs.publish.outputs.chat_version }}
+          THEME_VERSION: ${{ needs.publish.outputs.theme_version }}
+          FEEDBACK_VERSION: ${{ needs.publish.outputs.feedback_version }}
+        run: |
+          pnpm tsx scripts/smoke.ts vite --from registry \
+            --chat-version "$CHAT_VERSION" --theme-version "$THEME_VERSION" --feedback-version "$FEEDBACK_VERSION"
+
+      - name: Install the published chat into Next.js
+        env:
+          CHAT_VERSION: ${{ needs.publish.outputs.chat_version }}
+          THEME_VERSION: ${{ needs.publish.outputs.theme_version }}
+          FEEDBACK_VERSION: ${{ needs.publish.outputs.feedback_version }}
+        run: |
+          pnpm tsx scripts/smoke.ts next --from registry \
+            --chat-version "$CHAT_VERSION" --theme-version "$THEME_VERSION" --feedback-version "$FEEDBACK_VERSION"
+
+      - name: Build the published chat into a Docker image
+        env:
+          CHAT_VERSION: ${{ needs.publish.outputs.chat_version }}
+          THEME_VERSION: ${{ needs.publish.outputs.theme_version }}
+          FEEDBACK_VERSION: ${{ needs.publish.outputs.feedback_version }}
+        run: |
+          pnpm tsx scripts/smoke.ts docker --from registry \
+            --chat-version "$CHAT_VERSION" --theme-version "$THEME_VERSION" --feedback-version "$FEEDBACK_VERSION"
+
+      - name: Run chat-conformance from the published chat-contract
+        env:
+          CHAT_VERSION: ${{ needs.publish.outputs.chat_version }}
+        run: |
+          dir="$(mktemp -d)"
+          cp smoke/vite/.npmrc "$dir/.npmrc"
+          # npm walks up to the nearest package.json or node_modules to find the
+          # project root, and reads .npmrc only from there. A package.json here
+          # stops that walk, so a stray /tmp/package.json cannot hide this .npmrc.
+          echo '{"private":true}' > "$dir/package.json"
+          cd "$dir"
+          registry="$(npm config get @shadowsongs-hub:registry)"
+          if [ "$registry" != "https://registry.npmjs.org" ]; then
+            echo "::error::@shadowsongs-hub resolves to '$registry', not npmjs.org"
+            exit 1
+          fi
+          npx -y -p "@shadowsongs-hub/chat-contract@$CHAT_VERSION" chat-conformance --help

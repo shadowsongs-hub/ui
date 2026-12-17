@@ -1,0 +1,568 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Chat turn contract",
+    "version": "1.7.0",
+    "description": "The chat turn contract. A backend serves these routes under a base URL it chooses. Every route takes and returns JSON, except that sendTurn may also take multipart/form-data, and the stream route, which returns application/x-ndjson with one ChatEvent per line.\n\nTiming rule (1 s rule): every route except the stream answers its whole response within 1 s (1000 ms) of the request. The stream route sends its status and headers within 1 s (1000 ms). Slow work reports through the stream and the turn state, never through a slow response.\n\nVersioning: a breaking change bumps the major version. Adding an optional field or a new error code is a minor change.\n\nScripted scenarios: the message texts conformance:<scenario> are served only in a backend's conformance mode, which must be off in production. See contract/README.md."
+  },
+  "paths": {
+    "/chats": {
+      "post": {
+        "operationId": "startChat",
+        "summary": "Start a chat, with an optional first message",
+        "description": "Answers within 1 s. With a message, turn is the state of the first turn. Without one, turn is null.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/StartChatRequest" } }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The chat was created.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/StartChatResponse" } }
+            }
+          },
+          "400": { "$ref": "#/components/responses/InvalidRequest" }
+        }
+      }
+    },
+    "/chats/{chatId}": {
+      "get": {
+        "operationId": "readChat",
+        "summary": "Read a chat and its latest turn",
+        "description": "Answers within 1 s. latestTurn is the chat's most recent turn, or null when it has none.",
+        "parameters": [{ "$ref": "#/components/parameters/ChatId" }],
+        "responses": {
+          "200": {
+            "description": "The chat.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ChatState" } }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/chats/{chatId}/turns": {
+      "post": {
+        "operationId": "sendTurn",
+        "summary": "Send a message, which starts a turn",
+        "description": "Answers within 1 s with the new turn in a non-terminal state. The reply comes from the stream route, not from this response. Returns 409 turn_in_progress while a turn of the chat is not terminal. A multipart/form-data body carries message and optional messageId as text fields, and up to 4 images as parts named attachments. Each attachments part must have a filename and a Content-Type of image/png, image/jpeg, image/gif or image/webp, read from that part's own Content-Type header, and must be at most 10485760 bytes. A body that breaks one of these rules, or any other field, answers 400 invalid_request. A multipart send answers with the same 202 TurnState as the JSON send. A backend may accept only JSON; it then answers a multipart body with 400 invalid_request.",
+        "parameters": [{ "$ref": "#/components/parameters/ChatId" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/SendTurnRequest" } },
+            "multipart/form-data": {
+              "schema": { "$ref": "#/components/schemas/SendTurnMultipartRequest" },
+              "encoding": {
+                "attachments": { "contentType": "image/png, image/jpeg, image/gif, image/webp" }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "The turn was started.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/TurnState" } }
+            }
+          },
+          "400": { "$ref": "#/components/responses/InvalidRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": {
+            "description": "A turn of the chat is not terminal (code turn_in_progress).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/chats/{chatId}/turns/{turnId}": {
+      "get": {
+        "operationId": "readTurn",
+        "summary": "Read a turn's state",
+        "description": "Answers within 1 s.",
+        "parameters": [
+          { "$ref": "#/components/parameters/ChatId" },
+          { "$ref": "#/components/parameters/TurnId" }
+        ],
+        "responses": {
+          "200": {
+            "description": "The turn.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/TurnState" } }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/chats/{chatId}/turns/{turnId}/stream": {
+      "get": {
+        "operationId": "streamTurn",
+        "summary": "Stream a turn's events",
+        "description": "Replays every event of the turn from its first, then sends live events, and closes after the terminal event (done or error). For a turn that already ended, it replays and closes. Each NDJSON line is one ChatEvent. Status and headers are sent within 1 s. Event order: zero or more queued, then meta, then content events, then exactly one terminal event, which is the last line.",
+        "parameters": [
+          { "$ref": "#/components/parameters/ChatId" },
+          { "$ref": "#/components/parameters/TurnId" }
+        ],
+        "responses": {
+          "200": {
+            "description": "NDJSON stream. Each line is one ChatEvent.",
+            "content": {
+              "application/x-ndjson": { "schema": { "$ref": "#/components/schemas/ChatEvent" } }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/chats/{chatId}/turns/{turnId}/stop": {
+      "post": {
+        "operationId": "stopTurn",
+        "summary": "Stop a turn",
+        "description": "Answers within 1 s with the state at that moment. The turn may still be running; the stream and the turn state show the end. The stream ends with an error event with code aborted, and the state becomes stopped. Returns 409 no_turn_in_progress on a terminal turn.",
+        "parameters": [
+          { "$ref": "#/components/parameters/ChatId" },
+          { "$ref": "#/components/parameters/TurnId" }
+        ],
+        "responses": {
+          "202": {
+            "description": "The stop was requested.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/TurnState" } }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": {
+            "description": "The turn is terminal (code no_turn_in_progress).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/chats/{chatId}/turns/{turnId}/retry": {
+      "post": {
+        "operationId": "retryTurn",
+        "summary": "Retry a failed or stopped turn",
+        "description": "Allowed on the chat's latest turn when it is failed or stopped. Starts a new turn with the same message and answers with the new turn's state within 1 s.",
+        "parameters": [
+          { "$ref": "#/components/parameters/ChatId" },
+          { "$ref": "#/components/parameters/TurnId" }
+        ],
+        "responses": {
+          "202": {
+            "description": "The new turn was started.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/TurnState" } }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": {
+            "description": "Code turn_in_progress when a turn of the chat is not terminal; turn_not_retryable when the turn is not the latest, or is not failed or stopped.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        }
+      }
+    },
+    "/chats/{chatId}/turns/{turnId}/actions/{actionId}": {
+      "post": {
+        "operationId": "decideAction",
+        "summary": "Apply or deny the pending action",
+        "description": "Answers within 1 s with the state at that moment. Returns 409 action_not_pending when the action is not the turn's pending action. An action id the turn never issued may get 404 not_found or 409 action_not_pending.",
+        "parameters": [
+          { "$ref": "#/components/parameters/ChatId" },
+          { "$ref": "#/components/parameters/TurnId" },
+          { "$ref": "#/components/parameters/ActionId" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ActionDecisionRequest" } }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "The decision was recorded.",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/TurnState" } }
+            }
+          },
+          "400": { "$ref": "#/components/responses/InvalidRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": {
+            "description": "The action is not pending (code action_not_pending).",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "ChatId": {
+        "name": "chatId",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "string", "minLength": 1 }
+      },
+      "TurnId": {
+        "name": "turnId",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "string", "minLength": 1 }
+      },
+      "ActionId": {
+        "name": "actionId",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "string", "minLength": 1 }
+      }
+    },
+    "responses": {
+      "InvalidRequest": {
+        "description": "The body does not match the schema (code invalid_request).",
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+        }
+      },
+      "NotFound": {
+        "description": "The chat, turn or action does not exist (code not_found).",
+        "content": {
+          "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } }
+        }
+      }
+    },
+    "schemas": {
+      "StartChatRequest": {
+        "type": "object",
+        "properties": {
+          "message": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      },
+      "StartChatResponse": {
+        "type": "object",
+        "required": ["chatId", "turn"],
+        "properties": {
+          "chatId": { "type": "string", "minLength": 1 },
+          "turn": {
+            "anyOf": [
+              { "$ref": "#/components/schemas/TurnState" },
+              { "type": "null" }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "SendTurnRequest": {
+        "type": "object",
+        "required": ["message"],
+        "properties": {
+          "message": { "type": "string", "minLength": 1 },
+          "messageId": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "SendTurnMultipartRequest": {
+        "type": "object",
+        "required": ["message"],
+        "properties": {
+          "message": { "type": "string", "minLength": 1 },
+          "messageId": { "type": "string" },
+          "attachments": {
+            "type": "array",
+            "maxItems": 4,
+            "items": { "type": "string", "contentMediaType": "application/octet-stream" }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ActionDecisionRequest": {
+        "type": "object",
+        "required": ["decision"],
+        "properties": {
+          "decision": { "type": "string", "enum": ["apply", "deny"] }
+        },
+        "additionalProperties": false
+      },
+      "ChatState": {
+        "type": "object",
+        "required": ["chatId", "latestTurn"],
+        "properties": {
+          "chatId": { "type": "string", "minLength": 1 },
+          "latestTurn": {
+            "anyOf": [
+              { "$ref": "#/components/schemas/TurnState" },
+              { "type": "null" }
+            ]
+          },
+          "total": { "$ref": "#/components/schemas/ChatTotal" }
+        },
+        "additionalProperties": false
+      },
+      "ChatTotal": {
+        "type": "object",
+        "description": "The chat's totals so far. The same fields as the chat package's ChatTotal.",
+        "required": ["model", "costUsd"],
+        "properties": {
+          "model": { "type": "string" },
+          "costUsd": { "type": "number", "minimum": 0 },
+          "effort": { "type": "string" },
+          "tokens": { "type": "integer", "minimum": 0 }
+        },
+        "additionalProperties": false
+      },
+      "TurnStateValue": {
+        "type": "string",
+        "enum": ["queued", "running", "awaiting_action", "done", "failed", "stopped"]
+      },
+      "Action": {
+        "type": "object",
+        "required": ["id", "name", "summary"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string" },
+          "summary": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "TurnError": {
+        "type": "object",
+        "required": ["code", "message"],
+        "properties": {
+          "code": { "type": "string", "minLength": 1 },
+          "message": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "TurnState": {
+        "type": "object",
+        "required": [
+          "turnId",
+          "chatId",
+          "state",
+          "message",
+          "createdAt",
+          "endedAt",
+          "pendingAction",
+          "error"
+        ],
+        "properties": {
+          "turnId": { "type": "string", "minLength": 1 },
+          "chatId": { "type": "string", "minLength": 1 },
+          "state": { "$ref": "#/components/schemas/TurnStateValue" },
+          "message": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "null" }
+            ]
+          },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "endedAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "pendingAction": {
+            "anyOf": [
+              { "$ref": "#/components/schemas/Action" },
+              { "type": "null" }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              { "$ref": "#/components/schemas/TurnError" },
+              { "type": "null" }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": { "state": { "const": "awaiting_action" } },
+              "required": ["state"]
+            },
+            "then": {
+              "properties": { "pendingAction": { "$ref": "#/components/schemas/Action" } }
+            },
+            "else": {
+              "properties": { "pendingAction": { "type": "null" } }
+            }
+          },
+          {
+            "if": {
+              "properties": { "state": { "const": "failed" } },
+              "required": ["state"]
+            },
+            "then": {
+              "properties": { "error": { "$ref": "#/components/schemas/TurnError" } }
+            },
+            "else": {
+              "properties": { "error": { "type": "null" } }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "state": { "enum": ["done", "failed", "stopped"] }
+              },
+              "required": ["state"]
+            },
+            "then": {
+              "properties": { "endedAt": { "type": "string", "format": "date-time" } }
+            },
+            "else": {
+              "properties": { "endedAt": { "type": "null" } }
+            }
+          }
+        ]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error", "code"],
+        "properties": {
+          "error": { "type": "string" },
+          "code": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }
+        }
+      },
+      "ChatErrorCode": {
+        "type": "string",
+        "enum": ["timeout", "aborted", "session_not_found", "exit", "interrupted"]
+      },
+      "MetaEvent": {
+        "type": "object",
+        "required": ["type", "model"],
+        "properties": {
+          "type": { "const": "meta" },
+          "model": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "TextEvent": {
+        "type": "object",
+        "required": ["type", "text"],
+        "properties": {
+          "type": { "const": "text" },
+          "text": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "ToolEvent": {
+        "type": "object",
+        "required": ["type", "id", "name"],
+        "properties": {
+          "type": { "const": "tool" },
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "path": { "type": "string" },
+          "input": { "type": "object" },
+          "card": {
+            "type": "object",
+            "additionalProperties": { "type": "string" },
+            "description": "An app-defined summary card for the tool call: an object of string values. Optional."
+          }
+        },
+        "additionalProperties": false
+      },
+      "ToolResultEvent": {
+        "type": "object",
+        "required": ["type", "id", "isError"],
+        "properties": {
+          "type": { "const": "tool_result" },
+          "id": { "type": "string" },
+          "isError": { "type": "boolean" }
+        },
+        "additionalProperties": false
+      },
+      "DoneEvent": {
+        "type": "object",
+        "required": ["type", "sessionId", "result", "isError"],
+        "properties": {
+          "type": { "const": "done" },
+          "sessionId": { "type": "string" },
+          "result": { "type": "string" },
+          "isError": { "type": "boolean" },
+          "commitSha": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "ErrorEvent": {
+        "type": "object",
+        "required": ["type", "message"],
+        "properties": {
+          "type": { "const": "error" },
+          "message": { "type": "string" },
+          "code": { "$ref": "#/components/schemas/ChatErrorCode" }
+        },
+        "additionalProperties": false
+      },
+      "QueuedEvent": {
+        "type": "object",
+        "required": ["type", "position"],
+        "properties": {
+          "type": { "const": "queued" },
+          "position": { "type": "integer", "minimum": 1 }
+        },
+        "additionalProperties": false
+      },
+      "ActionEvent": {
+        "type": "object",
+        "required": ["type", "id", "name", "summary"],
+        "properties": {
+          "type": { "const": "action" },
+          "id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string" },
+          "summary": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "ActionResultEvent": {
+        "type": "object",
+        "required": ["type", "id", "decision"],
+        "properties": {
+          "type": { "const": "action_result" },
+          "id": { "type": "string", "minLength": 1 },
+          "decision": { "type": "string", "enum": ["apply", "deny"] }
+        },
+        "additionalProperties": false
+      },
+      "CompactEvent": {
+        "type": "object",
+        "required": ["type", "trigger"],
+        "properties": {
+          "type": { "const": "compact" },
+          "trigger": { "type": "string", "enum": ["auto", "manual", "idle"] }
+        },
+        "additionalProperties": false
+      },
+      "ChatEvent": {
+        "description": "One NDJSON line of the stream. The type field selects the variant. The variants are the events of registry/chat/lib/events.ts, plus action, action_result and compact (1.5.0; trigger idle 1.6.0).",
+        "oneOf": [
+          { "$ref": "#/components/schemas/MetaEvent" },
+          { "$ref": "#/components/schemas/TextEvent" },
+          { "$ref": "#/components/schemas/ToolEvent" },
+          { "$ref": "#/components/schemas/ToolResultEvent" },
+          { "$ref": "#/components/schemas/DoneEvent" },
+          { "$ref": "#/components/schemas/ErrorEvent" },
+          { "$ref": "#/components/schemas/QueuedEvent" },
+          { "$ref": "#/components/schemas/ActionEvent" },
+          { "$ref": "#/components/schemas/ActionResultEvent" },
+          { "$ref": "#/components/schemas/CompactEvent" }
+        ]
+      }
+    }
+  }
+}

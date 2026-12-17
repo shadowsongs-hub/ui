@@ -1,0 +1,59 @@
+{
+  "name": "@shadowsongs-hub/theme",
+  "version": "0.1.0",
+  "description": "Theme picker with 17 themes, Light, Dark and System modes, and the shared theme tokens as one CSS file.",
+  "keywords": [
+    "react",
+    "shadcn",
+    "tailwind",
+    "theme",
+    "dark-mode",
+    "design-tokens"
+  ],
+  "homepage": "https://github.com/shadowsongs-hub/ui",
+  "bugs": {
+    "url": "https://github.com/shadowsongs-hub/ui/issues"
+  },
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./theme.css": "./dist/theme.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json && tsx ../../scripts/rewrite-dts-extensions.ts dist && node -e \"require('node:fs').copyFileSync('src/theme.css','dist/theme.css')\""
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "dependencies": {
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.0",
+    "lucide-react": "^1.61.0",
+    "radix-ui": "^1.8.1"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shadowsongs-hub/ui.git",
+    "directory": "packages/theme"
+  }
+}

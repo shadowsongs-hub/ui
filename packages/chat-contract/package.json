@@ -1,0 +1,57 @@
+{
+  "name": "@shadowsongs-hub/chat-contract",
+  "version": "0.18.0",
+  "description": "Chat turn contract: OpenAPI schema, conformance runner and reference stub backend.",
+  "keywords": [
+    "react",
+    "shadcn",
+    "tailwind",
+    "chat",
+    "openapi",
+    "conformance",
+    "ndjson",
+    "contract"
+  ],
+  "homepage": "https://github.com/shadowsongs-hub/ui",
+  "bugs": {
+    "url": "https://github.com/shadowsongs-hub/ui/issues"
+  },
+  "license": "MIT",
+  "type": "module",
+  "files": [
+    "dist",
+    "LICENSE",
+    "chat-turn.openapi.json",
+    "README.md"
+  ],
+  "exports": {
+    "./chat-turn.openapi.json": "./chat-turn.openapi.json",
+    "./conformance": {
+      "types": "./dist/conformance/run.d.ts",
+      "default": "./dist/conformance/run.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "chat-conformance": "./dist/conformance/cli.js"
+  },
+  "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json && tsx ../../scripts/rewrite-dts-extensions.ts dist"
+  },
+  "dependencies": {
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shadowsongs-hub/ui.git",
+    "directory": "packages/chat-contract"
+  }
+}
