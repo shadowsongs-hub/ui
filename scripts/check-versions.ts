@@ -1,8 +1,8 @@
 /**
  * Reads the version of each published workspace package. The chat pair (`chat` and
  * `chat-contract`) is linked: they are released together, so a bump in one alone would publish only
- * one of them, and this check fails when their versions differ. `theme` and `feedback` are
- * independent: each has its own version and is only checked for a readable version.
+ * one of them, and this check fails when their versions differ. `ui` is independent: it has its own
+ * version and is only checked for a readable version.
  * Usage: tsx scripts/check-versions.ts
  */
 import { readFileSync } from "node:fs";
@@ -11,12 +11,11 @@ import { resolve } from "node:path";
 
 const ROOT = resolve(import.meta.dirname, "..");
 
-/** The four package manifests, by key. The chat pair comes first, in the order the check reports them. */
+/** The three package manifests, by key. The chat pair comes first, in the order the check reports them. */
 export const DEFAULT_MANIFESTS = {
   chat: resolve(ROOT, "packages/chat/package.json"),
   chatContract: resolve(ROOT, "packages/chat-contract/package.json"),
-  theme: resolve(ROOT, "packages/theme/package.json"),
-  feedback: resolve(ROOT, "packages/feedback/package.json"),
+  ui: resolve(ROOT, "packages/ui/package.json"),
 } as const;
 
 export type PackageKey = keyof typeof DEFAULT_MANIFESTS;
@@ -69,8 +68,7 @@ if (isMain) {
     const names: Record<PackageKey, string> = {
       chat: "chat",
       chatContract: "chat-contract",
-      theme: "theme",
-      feedback: "feedback",
+      ui: "ui",
     };
     for (const key of Object.keys(DEFAULT_MANIFESTS) as PackageKey[]) {
       console.log(`${names[key]} ${result.versions[key]}`);

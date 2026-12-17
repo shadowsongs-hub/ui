@@ -2,8 +2,8 @@
 
 import { AssistantRuntimeProvider, useLocalRuntime } from "@assistant-ui/react";
 import { createChatAdapter, Thread } from "@shadowsongs-hub/chat";
-import { FeedbackButton, type FeedbackSend } from "@shadowsongs-hub/feedback";
-import { ThemeMenu, ThemeProvider } from "@shadowsongs-hub/theme";
+import { FeedbackButton, type FeedbackSend } from "@shadowsongs-hub/ui/feedback";
+import { ThemeMenu, ThemeProvider } from "@shadowsongs-hub/ui/theme";
 
 // The endpoint is never called: the fixture only proves that the app builds.
 const adapter = createChatAdapter({

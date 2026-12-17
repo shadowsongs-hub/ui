@@ -1,8 +1,7 @@
 /* source(none): no automatic scan. The fixture lists its own sources, so the chat classes reach the CSS only through the @source line below. */
 @import "tailwindcss" source(none);
-@import "@shadowsongs-hub/theme/theme.css";
+@import "@shadowsongs-hub/ui/theme.css";
 @source "./";
 @plugin "@tailwindcss/typography";
 @source "../node_modules/@shadowsongs-hub/chat/dist";
-@source "../node_modules/@shadowsongs-hub/theme/dist";
-@source "../node_modules/@shadowsongs-hub/feedback/dist";
+@source "../node_modules/@shadowsongs-hub/ui/dist";

@@ -2,7 +2,7 @@
    Each `[data-theme]` block sets every token for one theme. The init script sets the attribute
    and the `dark` class (src/lib/init-script.ts). Blocks follow the table order in
    src/lib/themes.ts. The `@theme inline` block at the end maps the tokens to Tailwind colour and
-   radius utilities, so apps need only `@import "@shadowsongs-hub/theme/theme.css";`. */
+   radius utilities, so apps need only `@import "@shadowsongs-hub/ui/theme.css";`. */
 :root {
   --radius: 0.625rem;
   --background: #fafaf9;

@@ -1,8 +1,8 @@
 name: Release
 
-# Publishes the four UI packages (chat, chat-contract, theme, feedback) to npmjs.org. A push to main
-# publishes any package whose version is not yet on the registry, and does nothing when all four are
-# there. The chat pair is released together; theme and feedback each carry their own version.
+# Publishes the three UI packages (chat, chat-contract, ui) to npmjs.org. A push to main publishes
+# any package whose version is not yet on the registry, and does nothing when all three are there.
+# The chat pair is released together; ui carries its own version.
 #
 # Publishing is gated by the repository variable NPM_PUBLISH_ENABLED. While it is not "true", the
 # publish job is skipped and the publish-disabled job prints a notice. To turn publishing on:
@@ -36,8 +36,7 @@ jobs:
     outputs:
       published: ${{ steps.plan.outputs.published }}
       chat_version: ${{ steps.plan.outputs.chat_version }}
-      theme_version: ${{ steps.plan.outputs.theme_version }}
-      feedback_version: ${{ steps.plan.outputs.feedback_version }}
+      ui_version: ${{ steps.plan.outputs.ui_version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -52,6 +51,9 @@ jobs:
           registry-url: https://registry.npmjs.org
 
       - run: pnpm install --frozen-lockfile
+
+      # Browser-mode tests measure layout in Chromium, so install its system libraries too.
+      - run: pnpm exec playwright install --with-deps chromium
 
       - run: pnpm lint
 
@@ -115,29 +117,26 @@ jobs:
       - name: Install the published chat into Vite
         env:
           CHAT_VERSION: ${{ needs.publish.outputs.chat_version }}
-          THEME_VERSION: ${{ needs.publish.outputs.theme_version }}
-          FEEDBACK_VERSION: ${{ needs.publish.outputs.feedback_version }}
+          UI_VERSION: ${{ needs.publish.outputs.ui_version }}
         run: |
           pnpm tsx scripts/smoke.ts vite --from registry \
-            --chat-version "$CHAT_VERSION" --theme-version "$THEME_VERSION" --feedback-version "$FEEDBACK_VERSION"
+            --chat-version "$CHAT_VERSION" --ui-version "$UI_VERSION"
 
       - name: Install the published chat into Next.js
         env:
           CHAT_VERSION: ${{ needs.publish.outputs.chat_version }}
-          THEME_VERSION: ${{ needs.publish.outputs.theme_version }}
-          FEEDBACK_VERSION: ${{ needs.publish.outputs.feedback_version }}
+          UI_VERSION: ${{ needs.publish.outputs.ui_version }}
         run: |
           pnpm tsx scripts/smoke.ts next --from registry \
-            --chat-version "$CHAT_VERSION" --theme-version "$THEME_VERSION" --feedback-version "$FEEDBACK_VERSION"
+            --chat-version "$CHAT_VERSION" --ui-version "$UI_VERSION"
 
       - name: Build the published chat into a Docker image
         env:
           CHAT_VERSION: ${{ needs.publish.outputs.chat_version }}
-          THEME_VERSION: ${{ needs.publish.outputs.theme_version }}
-          FEEDBACK_VERSION: ${{ needs.publish.outputs.feedback_version }}
+          UI_VERSION: ${{ needs.publish.outputs.ui_version }}
         run: |
           pnpm tsx scripts/smoke.ts docker --from registry \
-            --chat-version "$CHAT_VERSION" --theme-version "$THEME_VERSION" --feedback-version "$FEEDBACK_VERSION"
+            --chat-version "$CHAT_VERSION" --ui-version "$UI_VERSION"
 
       - name: Run chat-conformance from the published chat-contract
         env:

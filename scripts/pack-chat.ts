@@ -16,8 +16,7 @@ export const CHAT_TARBALL = /^shadowsongs-hub-chat-.*\.tgz$/;
 export const PACKAGE_DIRS = [
   resolve(ROOT, "packages/chat-contract"),
   resolve(ROOT, "packages/chat"),
-  resolve(ROOT, "packages/theme"),
-  resolve(ROOT, "packages/feedback"),
+  resolve(ROOT, "packages/ui"),
 ];
 
 function run(command: string, args: string[], cwd: string): void {

@@ -5,26 +5,25 @@
  */
 
 /**
- * The four released packages, by path. Each must be listed in the config with its component. The
- * chat pair is linked; theme and feedback release on their own.
+ * The three released packages, by path. Each must be listed in the config with its component. The
+ * chat pair is linked; ui releases on its own.
  */
 const PACKAGES: Record<string, string> = {
   "packages/chat": "chat",
   "packages/chat-contract": "chat-contract",
-  "packages/theme": "theme",
-  "packages/feedback": "feedback",
+  "packages/ui": "ui",
 };
 
 /** The components the linked-versions plugin must name: the chat pair. */
 const LINKED_COMPONENTS = ["chat", "chat-contract"];
 /** Components that must stay out of the linked group: they release independently. */
-const INDEPENDENT_COMPONENTS = ["theme", "feedback"];
+const INDEPENDENT_COMPONENTS = ["ui"];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** The config must list exactly the four packages, each with its component name. */
+/** The config must list exactly the three packages, each with its component name. */
 export function checkPackages(config: unknown): string[] {
   const packages = isRecord(config) ? config.packages : undefined;
   if (!isRecord(packages)) return ["release-please-config.json has no packages object"];
@@ -47,8 +46,8 @@ export function checkPackages(config: unknown): string[] {
 }
 
 /**
- * The linked-versions plugin must exist, name both chat components and name neither theme nor
- * feedback. Theme and feedback are independent, so a link would tie their versions to chat.
+ * The linked-versions plugin must exist, name both chat components and name no independent component.
+ * ui is independent, so a link would tie its version to chat.
  */
 export function checkLinkedVersions(config: unknown): string[] {
   const plugins = isRecord(config) && Array.isArray(config.plugins) ? config.plugins : [];

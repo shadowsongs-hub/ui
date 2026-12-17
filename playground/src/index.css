@@ -1,9 +1,8 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 @source "../node_modules/@shadowsongs-hub/chat/dist";
-@import "@shadowsongs-hub/theme/theme.css";
-@source "../node_modules/@shadowsongs-hub/theme/dist";
-@source "../node_modules/@shadowsongs-hub/feedback/dist";
+@import "@shadowsongs-hub/ui/theme.css";
+@source "../node_modules/@shadowsongs-hub/ui/dist";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));

@@ -29,8 +29,8 @@ import {
   type MessageSlotProps,
   type ToolItemsPanelConfig,
 } from "@shadowsongs-hub/chat";
-import { ThemeMenu, ThemeProvider } from "@shadowsongs-hub/theme";
-import { FeedbackButton, type FeedbackSend } from "@shadowsongs-hub/feedback";
+import { ThemeMenu, ThemeProvider } from "@shadowsongs-hub/ui/theme";
+import { FeedbackButton, type FeedbackSend } from "@shadowsongs-hub/ui/feedback";
 
 import {
   COMPACT_AUTO_SCRIPT,

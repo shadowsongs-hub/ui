@@ -137,19 +137,19 @@ export default function Page() {
 
 ### Theme variables
 
-The chat classes use the theme variables, such as `bg-primary`. Install `@shadowsongs-hub/theme` and import its stylesheet. It provides the variables and the 17 themes. Add the package as [packages/theme/README.md](../theme/README.md#install) describes:
+The chat classes use the theme variables, such as `bg-primary`. Install `@shadowsongs-hub/ui` and import its stylesheet. It provides the variables and the 17 themes. Add the package as [packages/ui/README.md](../ui/README.md#install) describes:
 
 ```bash
-pnpm add @shadowsongs-hub/theme react react-dom
+pnpm add @shadowsongs-hub/ui react react-dom
 ```
 
-Then import the stylesheet after Tailwind, and add the `@source` line so Tailwind scans the package, as [packages/theme/README.md](../theme/README.md#stylesheet) describes:
+Then import the stylesheet after Tailwind, and add the `@source` line so Tailwind scans the package, as [packages/ui/README.md](../ui/README.md#stylesheet) describes:
 
 ```css
 /* src/index.css */
 @import "tailwindcss";
-@import "@shadowsongs-hub/theme/theme.css";
-@source "../node_modules/@shadowsongs-hub/theme/dist";
+@import "@shadowsongs-hub/ui/theme.css";
+@source "../node_modules/@shadowsongs-hub/ui/dist";
 ```
 
 Without the theme stylesheet the chat renders with no colours. The Queued tag on queued messages reads `--warning` and uses `--primary` when the theme has no `--warning`. The model switch warning reads `--warning` and its note reads `--success`, each with a `--primary` fallback. The decision layout of `ActionCard` reads `--warning` for pending, `--success` for applied, `--muted-foreground` for denied and `--destructive` for refused, and mixes these with the foreground for its text. The compact question and approval forms read the same tokens: the recommended chip's success border, the numbered code in `--muted-foreground`, the approval dot in `--warning` with its 40% border, and the closed dot in `--destructive`. With `copyAndHighlight` the code block reads `--code` (falling back to `--muted`), and its tokens read `--muted-foreground`, `--primary`, `--success`, `--destructive` and `--warning`, mixed with the foreground. With `userEventRow`, the event dot reads `--warning` and `--success` (each with a `--primary` fallback), `--destructive`, `--muted-foreground` (`muted`) and `--primary`.
