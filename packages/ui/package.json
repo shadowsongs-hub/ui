@@ -1,14 +1,17 @@
 {
-  "name": "@shadowsongs-hub/theme",
+  "name": "@shadowsongs-hub/ui",
   "version": "0.1.0",
-  "description": "Theme picker with 17 themes, Light, Dark and System modes, and the shared theme tokens as one CSS file.",
+  "description": "Theme picker with 17 themes and Light, Dark and System modes, the theme tokens as one CSS file, and a feedback button and dialog.",
   "keywords": [
     "react",
     "shadcn",
     "tailwind",
     "theme",
     "dark-mode",
-    "design-tokens"
+    "design-tokens",
+    "feedback",
+    "bug-report",
+    "dialog"
   ],
   "homepage": "https://github.com/shadowsongs-hub/ui",
   "bugs": {
@@ -26,7 +29,15 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./theme": {
+      "types": "./dist/theme.d.ts",
+      "default": "./dist/theme.js"
+    },
     "./theme.css": "./dist/theme.css",
+    "./feedback": {
+      "types": "./dist/feedback.d.ts",
+      "default": "./dist/feedback.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -54,6 +65,6 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/shadowsongs-hub/ui.git",
-    "directory": "packages/theme"
+    "directory": "packages/ui"
   }
 }

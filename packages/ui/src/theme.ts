@@ -1,4 +1,4 @@
-// Public API of @shadowsongs-hub/theme. The stylesheet is exported as ./theme.css, and the
+// Public API of @shadowsongs-hub/ui/theme. The stylesheet is exported as ./theme.css, and the
 // primitives in src/ui/ stay private to the package.
 export * from "./lib/themes.ts";
 export * from "./lib/config.ts";
