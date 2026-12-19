@@ -4220,6 +4220,94 @@ const BASH_REPLY: ThreadMessageLike[] = [
   },
 ];
 
+describe("Thread expandableTools", () => {
+  const writeText = vi.fn<(text: string) => Promise<void>>(async () => {});
+
+  beforeEach(() => {
+    writeText.mockClear();
+    writeText.mockImplementation(async () => {});
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+  });
+
+  afterEach(() => {
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined });
+  });
+
+  const BASH_PART = { type: "tool-call", toolCallId: "t1", toolName: "Bash", args: { inputText: "pnpm run lint" }, result: "ok" };
+
+  function replyWith(part: object, extra: Partial<ComponentProps<typeof Chat>> = {}) {
+    return (
+      <Chat events={[]} expandableTools initialMessages={[{ role: "assistant", content: [part as never] }]} {...extra} />
+    );
+  }
+
+  it("draws a command row with a summary and, once opened, its command and output", () => {
+    render(replyWith(BASH_PART));
+    const row = document.querySelector<HTMLDetailsElement>("details.chat-tool[data-status=done]");
+    expect(row).not.toBeNull();
+    expect(row!.querySelector("summary")!.textContent).toContain("Bash");
+    expect(row!.querySelector("summary")!.textContent).toContain("pnpm run lint");
+    fireEvent.click(row!.querySelector("summary")!);
+    expect(row!.open).toBe(true);
+    expect(row!.textContent).toContain("Command");
+    expect(row!.textContent).toContain("Output");
+    expect(row!.querySelector("pre[aria-label='Output']")!.textContent).toBe("ok");
+  });
+
+  it("keeps today's line for a part with only a path, even with the flag on", () => {
+    render(replyWith({ type: "tool-call", toolCallId: "t1", toolName: "Read", args: { path: "a.md" }, result: "done" }));
+    expect(document.querySelector("details.chat-tool")).toBeNull();
+    expect(document.querySelector("p.chat-tool")!.textContent).toBe("Read · a.md");
+  });
+
+  it("keeps today's line for a command row with the flag off", () => {
+    render(replyWith(BASH_PART, { expandableTools: false }));
+    expect(document.querySelector("details.chat-tool")).toBeNull();
+    expect(document.querySelector("p.chat-tool")).not.toBeNull();
+  });
+
+  it("marks a failed part as failed and shows its output as error output", () => {
+    render(replyWith({ ...BASH_PART, result: "boom", isError: true }));
+    const row = document.querySelector<HTMLDetailsElement>("details.chat-tool")!;
+    expect(row.dataset.status).toBe("failed");
+    fireEvent.click(row.querySelector("summary")!);
+    expect(row.textContent).toContain("Error output");
+    expect(row.querySelector("pre[aria-label='Error output']")!.textContent).toBe("boom");
+  });
+
+  it("copies the input, then the output, and reads Copied on the clicked button", async () => {
+    render(replyWith(BASH_PART));
+    const row = document.querySelector<HTMLDetailsElement>("details.chat-tool")!;
+    fireEvent.click(row.querySelector("summary")!);
+    fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith("pnpm run lint"));
+    expect(screen.getByRole("button", { name: "Copied" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Copy output" }));
+    await waitFor(() => expect(writeText).toHaveBeenLastCalledWith("ok"));
+  });
+
+  it("uses the tool row labels for the section titles and the output button", () => {
+    render(replyWith(BASH_PART, { labels: { toolOutput: "Result", copyOutput: "Copy result" } }));
+    const row = document.querySelector<HTMLDetailsElement>("details.chat-tool")!;
+    fireEvent.click(row.querySelector("summary")!);
+    expect(row.textContent).toContain("Result");
+    expect(screen.getByRole("button", { name: "Copy result" })).toBeTruthy();
+  });
+
+  it("shows running while the result is pending, then a duration once it arrives", async () => {
+    const reply = steppedFetch();
+    render(<ChatWithFetch fetch={reply.fetch} expandableTools />);
+    send("Lint it");
+    reply.push({ type: "tool", id: "t1", name: "Bash", input: { command: "pnpm run lint" } });
+    await screen.findByText("running…");
+    reply.push({ type: "tool_result", id: "t1", isError: false });
+    await waitFor(() => expect(screen.queryByText("running…")).toBeNull());
+    const meta = document.querySelector("details.chat-tool .tabular-nums")!;
+    expect(meta.textContent).toMatch(/^\d+(ms|\.\ds)$/);
+    reply.end();
+  });
+});
+
 describe("Thread copyAndHighlight", () => {
   describe("off path pin (D13)", () => {
     // The class string of today's code block wrapper. A change here changes every app's DOM.

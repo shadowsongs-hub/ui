@@ -57,15 +57,15 @@ The `testing` context has the full rules. It wins over any other test instructio
 <!-- opsx:phase-summary:2:end -->
 
 
-- [ ] 2.1 Add `packages/chat/src/components/ToolRow.tsx`: the `<details>` row (D4), its coloured status icon, the
+- [x] 2.1 Add `packages/chat/src/components/ToolRow.tsx`: the `<details>` row (D4), its coloured status icon, the
       client-measured duration (D3), the Command/Args and Output sections with `CopyButton` + `useCopied` (ghost),
       and `ToolRowLabelsContext` with default labels (D5). Classes per `## Visual Delta` in `design.md`.
-- [ ] 2.2 In `packages/chat/src/components/Thread.tsx`: add the `expandableTools = false` prop with its doc
+- [x] 2.2 In `packages/chat/src/components/Thread.tsx`: add the `expandableTools = false` prop with its doc
       comment (also in the JSDoc list above `Thread`), add it to `ThreadSlots` and the `slots` memo (D1), add the
       six label keys to `ThreadLabels` and `DEFAULT_THREAD_LABELS` and update the `copy`/`copied` comments (D5),
       provide `ToolRowLabelsContext` only while on, and in `ToolLine` render `ToolRow` when the flag is on and
       `toolDetail` returns detail. Leave the no-detail body byte-for-byte as today.
-- [ ] 2.3 Extend `packages/chat/src/components/Thread.test.tsx` with `describe("Thread expandableTools")`, beside
+- [x] 2.3 Extend `packages/chat/src/components/Thread.test.tsx` with `describe("Thread expandableTools")`, beside
       `describe("Thread copyAndHighlight")`.
 <!-- opsx:tdd:2.3:begin -->
   - **Input**: pnpm exec vitest run --project unit packages/chat/src/components/Thread.test.tsx
@@ -91,7 +91,7 @@ The `testing` context has the full rules. It wins over any other test instructio
 <!-- opsx:phase-summary:3:end -->
 
 
-- [ ] 3.1 Extend `packages/chat/src/components/Thread.layout.browser.test.tsx` with one case for the output
+- [x] 3.1 Extend `packages/chat/src/components/Thread.layout.browser.test.tsx` with one case for the output
       height bound and the one-line preview at 390px (D7).
 <!-- opsx:tdd:3.1:begin -->
   - **Input**: pnpm exec vitest run --project browser packages/chat/src/components/Thread.layout.browser.test.tsx
@@ -111,7 +111,7 @@ The `testing` context has the full rules. It wins over any other test instructio
 <!-- opsx:phase-summary:4:end -->
 
 
-- [ ] 4.1 In `packages/chat/README.md`: add an `expandableTools` row to the Optional features table
+- [x] 4.1 In `packages/chat/README.md`: add an `expandableTools` row to the Optional features table
       (`expandableTools` | Off), and a `Thread features` bullet that states the detail rules of D2 (`args.inputText`,
       `args.input`, `result` other than `"done"`), the no-detail fallback, the browser-measured duration (D3), the
       220px output bound, and the label keys of D5.

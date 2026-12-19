@@ -528,3 +528,49 @@ describe("model change line layout", () => {
     );
   });
 });
+
+// An expandable tool row at 390px: a 200-character command and a 40-line output.
+const ROW_COMMAND = `pnpm run lint -- ${"src/module-".repeat(20)}`;
+const ROW_OUTPUT = Array.from({ length: 40 }, (_, index) => `line ${index + 1}`).join("\n");
+const ROW_MESSAGES = [
+  {
+    role: "assistant",
+    content: [
+      {
+        type: "tool-call",
+        toolCallId: "t1",
+        toolName: "Bash",
+        args: { inputText: ROW_COMMAND },
+        result: ROW_OUTPUT,
+      },
+    ],
+  },
+] as unknown as ThreadMessageLike[];
+
+describe("Thread expandableTools row layout", () => {
+  it("keeps the summary on one line and bounds the output at 220px inside a 390px thread", async () => {
+    render(
+      <NarrowApp width={390}>
+        <Chat messages={ROW_MESSAGES} expandableTools />
+      </NarrowApp>,
+    );
+    await vi.waitFor(() => {
+      if (document.querySelector("details.chat-tool-row summary") === null) throw new Error("No tool row yet");
+    });
+
+    const row = document.querySelector<HTMLDetailsElement>("details.chat-tool-row")!;
+    const summary = row.querySelector<HTMLElement>("summary")!;
+    expect(summary.getBoundingClientRect().height).toBeLessThanOrEqual(34);
+    const preview = summary.querySelector<HTMLElement>(".truncate")!;
+    expect(preview.scrollWidth).toBeGreaterThan(preview.clientWidth);
+
+    summary.click();
+    const output = row.querySelector<HTMLElement>("pre[aria-label='Output']")!;
+    expect(output.clientHeight).toBe(220);
+    expect(output.scrollHeight).toBeGreaterThan(220);
+
+    for (const element of document.querySelectorAll<HTMLElement>('[data-testid="narrow"] *')) {
+      expect(element.getBoundingClientRect().width, element.className).toBeLessThanOrEqual(391);
+    }
+  });
+});

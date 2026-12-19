@@ -72,7 +72,7 @@ describe("packages/chat/README.md", () => {
 
   it("names every Thread prop in a code span", () => {
     const props = threadProps();
-    expect(props).toHaveLength(38);
+    expect(props).toHaveLength(39);
     for (const prop of props) {
       expect(hasCodeSpan(prop), `Thread prop "${prop}" is not in a code span`).toBe(true);
     }
