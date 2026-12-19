@@ -1,6 +1,5 @@
-import { storageKeys, type ThemeConfig } from "./config.ts";
+import { allowedThemes, storageKeys, type ThemeConfig } from "./config.ts";
 import {
-  findTheme,
   THEMES,
   THEME_MODES,
   type ThemeEntry,
@@ -28,22 +27,26 @@ export function parseMode(raw: string | null | undefined, config: ThemeConfig): 
     : config.defaultMode;
 }
 
-/** A stored theme of the given kind, or the fallback when it is missing, unknown or the wrong kind. */
+/**
+ * A stored theme of the given kind that the app offers, or the fallback when it is missing,
+ * unknown, the wrong kind or outside `config.themes`.
+ */
 function parseThemeOfKind(
   raw: string | null | undefined,
   kind: ThemeKind,
+  config: ThemeConfig,
   fallback: ThemeId,
 ): ThemeId {
-  const theme = findTheme(raw);
+  const theme = allowedThemes(config).find((entry) => entry.id === raw);
   return theme !== undefined && theme.kind === kind ? theme.id : fallback;
 }
 
 export function parseLightTheme(raw: string | null | undefined, config: ThemeConfig): ThemeId {
-  return parseThemeOfKind(raw, "light", config.defaultLight);
+  return parseThemeOfKind(raw, "light", config, config.defaultLight);
 }
 
 export function parseDarkTheme(raw: string | null | undefined, config: ThemeConfig): ThemeId {
-  return parseThemeOfKind(raw, "dark", config.defaultDark);
+  return parseThemeOfKind(raw, "dark", config, config.defaultDark);
 }
 
 /** Reads the three stored values through `read`, which returns null for a missing key. */
@@ -72,17 +75,23 @@ export function resolveTheme(state: ThemeState, osDark: boolean): ThemeId {
 
 /**
  * Selects a theme. It sets the preference of the theme's kind. Light and Dark modes also
- * switch to that kind. System keeps System. An unknown id returns the state unchanged.
+ * switch to that kind. System keeps System. An unknown id returns the state unchanged. With
+ * `config`, an id outside `config.themes` returns the state unchanged too.
  */
-export function selectTheme(state: ThemeState, id: string): ThemeState {
-  const theme = findTheme(id);
+export function selectTheme(state: ThemeState, id: string, config?: ThemeConfig): ThemeState {
+  const pool: readonly ThemeEntry[] = config === undefined ? THEMES : allowedThemes(config);
+  const theme = pool.find((entry) => entry.id === id);
   if (theme === undefined) return state;
   const next =
     theme.kind === "light" ? { ...state, light: theme.id } : { ...state, dark: theme.id };
   return state.mode === "system" ? next : { ...next, mode: theme.kind };
 }
 
-/** The themes the menu lists for a mode. System lists both kinds, light first. */
-export function listedThemes(mode: ThemeMode): readonly ThemeEntry[] {
-  return mode === "system" ? THEMES : THEMES.filter((theme) => theme.kind === mode);
+/**
+ * The themes the menu lists for a mode. System lists both kinds, light first. With `config`,
+ * only the themes the app offers.
+ */
+export function listedThemes(mode: ThemeMode, config?: ThemeConfig): readonly ThemeEntry[] {
+  const pool: readonly ThemeEntry[] = config === undefined ? THEMES : allowedThemes(config);
+  return mode === "system" ? pool : pool.filter((theme) => theme.kind === mode);
 }

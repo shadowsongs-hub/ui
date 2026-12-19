@@ -1,5 +1,5 @@
-import { storageKeys, type ThemeConfig } from "./config.ts";
-import { THEMES, THEME_MODES } from "./themes.ts";
+import { allowedThemes, storageKeys, type ThemeConfig } from "./config.ts";
+import { THEME_MODES } from "./themes.ts";
 
 /**
  * The inline script for `<head>`. It runs before paint, so the first frame already shows the
@@ -12,7 +12,7 @@ export function themeInitScript(config: ThemeConfig): string {
   const json = JSON.stringify({
     keys: storageKeys(config),
     modes: THEME_MODES,
-    kinds: Object.fromEntries(THEMES.map((theme) => [theme.id, theme.kind])),
+    kinds: Object.fromEntries(allowedThemes(config).map((theme) => [theme.id, theme.kind])),
     defaults: {
       mode: config.defaultMode,
       light: config.defaultLight,

@@ -151,7 +151,7 @@ export function ThemeProvider({
   const value: ThemeValue = {
     config,
     state,
-    select: (id) => store.save(selectTheme(state, id)),
+    select: (id) => store.save(selectTheme(state, id, config)),
     setMode: (mode) => store.save({ ...state, mode }),
     preview: setPreviewId,
   };

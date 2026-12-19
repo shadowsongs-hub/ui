@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { resolveThemeConfig, storageKeys } from "./config";
+import { allowedThemes, resolveThemeConfig, storageKeys } from "./config";
 import { themeInitScript } from "./init-script";
 import { parseLightTheme, stateFromStorage } from "./state";
+import { THEMES, type ThemeId } from "./themes";
 
 describe("resolveThemeConfig", () => {
   it("defaults to System with the Notion themes", () => {
@@ -69,5 +70,62 @@ describe("resolveThemeConfig", () => {
       dark: "notion-dark",
     });
     expect(themeInitScript(config)).toContain('"defaults":{"mode":"dark","light":"gruvbox-light"');
+  });
+});
+
+describe("resolveThemeConfig themes allowlist", () => {
+  it("keeps the table order and the Notion defaults when they are listed", () => {
+    expect(
+      resolveThemeConfig({
+        storagePrefix: "x",
+        themes: ["nord", "gruvbox-light", "notion-dark", "notion-light"],
+      }),
+    ).toEqual({
+      storagePrefix: "x",
+      defaultMode: "system",
+      defaultLight: "notion-light",
+      defaultDark: "notion-dark",
+      themes: ["notion-light", "gruvbox-light", "notion-dark", "nord"],
+    });
+  });
+
+  it("picks the first listed theme of each kind when the Notion defaults are not listed", () => {
+    const config = resolveThemeConfig({
+      storagePrefix: "x",
+      themes: ["gruvbox-light", "gruvbox-dark"],
+    });
+    expect(config.defaultLight).toBe("gruvbox-light");
+    expect(config.defaultDark).toBe("gruvbox-dark");
+    expect(allowedThemes(config).map((theme) => theme.id)).toEqual([
+      "gruvbox-light",
+      "gruvbox-dark",
+    ]);
+  });
+
+  it.each([
+    [["nope", "gruvbox-light", "gruvbox-dark"], /"nope" is not a theme/],
+    [["nord", "gruvbox-light", "nord"], /"nord" is listed twice/],
+    [[], /no light theme/],
+    [["nord"], /no light theme/],
+    [["gruvbox-light"], /no dark theme/],
+  ])("rejects the list %j", (themes, message) => {
+    expect(() => resolveThemeConfig({ storagePrefix: "x", themes: themes as ThemeId[] })).toThrow(
+      message,
+    );
+  });
+
+  it("rejects an explicit default that the list leaves out", () => {
+    expect(() =>
+      resolveThemeConfig({
+        storagePrefix: "x",
+        themes: ["gruvbox-light", "gruvbox-dark"],
+        defaultLight: "notion-light",
+      }),
+    ).toThrow(/defaultLight: "notion-light" is not in themes/);
+  });
+
+  it("gives the resolved config no themes key when the input omits it", () => {
+    expect(allowedThemes(resolveThemeConfig({ storagePrefix: "x" }))).toEqual(THEMES);
+    expect(resolveThemeConfig({ storagePrefix: "x" })).not.toHaveProperty("themes");
   });
 });

@@ -195,6 +195,35 @@ describe("ThemeMenu", () => {
 
     expect(screen.getByRole("listbox", { name: "Themes" })).toBeTruthy();
   });
+  it("lists only the offered themes, in table order", () => {
+    render(
+      <ThemeProvider
+        config={{ storagePrefix: "test", themes: ["nord", "notion-light", "gruvbox-light", "notion-dark"] }}
+      >
+        <ThemeMenu />
+      </ThemeProvider>,
+    );
+    openMenu();
+
+    const names = screen.getAllByRole("option").map((option) => option.textContent);
+    expect(names).toEqual(["Notion Light", "Gruvbox Light", "Notion Dark", "Nord"]);
+  });
+
+  it("hides the theme list and footer when one light and one dark theme are offered", () => {
+    render(
+      <ThemeProvider config={{ storagePrefix: "test", themes: ["gruvbox-light", "gruvbox-dark"] }}>
+        <ThemeMenu />
+      </ThemeProvider>,
+    );
+    openMenu();
+
+    expect(screen.getByRole("radiogroup", { name: "Mode" })).toBeTruthy();
+    expect(screen.queryByRole("listbox", { name: "Themes" })).toBeNull();
+    expect(screen.queryByText(/^Light:/)).toBeNull();
+
+    fireEvent.click(screen.getByRole("radio", { name: "Dark" }));
+    expect(document.documentElement.dataset.theme).toBe("gruvbox-dark");
+  });
 });
 
 function renderMenu() {
