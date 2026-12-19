@@ -1,6 +1,6 @@
 {
   "name": "@shadowsongs-hub/chat-contract",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "description": "Chat turn contract: OpenAPI schema, conformance runner and reference stub backend.",
   "keywords": [
     "react",

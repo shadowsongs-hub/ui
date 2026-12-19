@@ -3,7 +3,7 @@
 The package has the thread, the markdown replies, the tool lines and an assistant-ui adapter that
 reads the NDJSON stream. The endpoint, the request body and the session storage come from the app.
 Its companion package is `@shadowsongs-hub/chat-contract`, the chat turn contract. The two packages
-share one version. The current version is `0.18.0`. <!-- x-release-please-version -->
+share one version. The current version is `0.19.0`. <!-- x-release-please-version -->
 
 ## Install
 
@@ -629,7 +629,7 @@ A backend that sends no `total` stays valid. An unknown key in `total` fails con
 A backend runs the chat turn contract from the package:
 
 ```bash
-npx -y -p @shadowsongs-hub/chat-contract@0.18.0 chat-conformance --url http://localhost:8000/api/chat-turns # x-release-please-version
+npx -y -p @shadowsongs-hub/chat-contract@0.19.0 chat-conformance --url http://localhost:8000/api/chat-turns # x-release-please-version
 ```
 
 The package exports two paths:
