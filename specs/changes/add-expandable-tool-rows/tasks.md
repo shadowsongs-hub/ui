@@ -126,7 +126,7 @@ The `testing` context has the full rules. It wins over any other test instructio
       Turn the toggle off and confirm every row is today's line. Write `## UI evidence` in the PR body with the
       screenshots and the kept differences: no duration on restored rows (D3), `Command` or `Args` in place of
       `Command / Args` (D5), no review chips.
-- [ ] 4.4 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm -r build` and `pnpm build`. Commit as
+- [x] 4.4 Run `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm -r build` and `pnpm build`. Commit as
       `feat(chat): ...` so release-please opens the `@shadowsongs-hub/chat` release.
 
 <!-- opsx:metadata:begin -->
