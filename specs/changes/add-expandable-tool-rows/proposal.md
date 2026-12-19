@@ -2,9 +2,9 @@
 
 In a chat built on `@shadowsongs-hub/chat`, each tool call draws as one compact line: an icon, the tool name, a
 path and a status icon. The operator cannot see what the agent ran or what it got back. The console backend now
-captures a bounded, redacted input and result text for each call (HARN-3561, agentic-conductor). It hands
+captures a bounded, redacted input and result text for each call (the console producer). It hands
 them to `Thread` as the tool-call part's `args.inputText` and `result`. The package needs a row that shows them.
-HARN-3562 then turns the row on in every console chat. The operator approved the board on 2026-12-19.
+The console follow-up then turns the row on in every console chat. The operator approved the board on 2026-12-19.
 
 ## What Changes
 
@@ -35,4 +35,4 @@ No breaking change. No wire or contract change.
 - Docs: `packages/chat/README.md`.
 - Playground: an `Expandable tools` toggle and a seeded reply with the board's rows, for the render check.
 - Public API: additive. One optional `Thread` prop and six optional label keys.
-- Consumers: HARN-3562 (agentic-conductor) bumps the package and turns the prop on. It waits on this release.
+- Consumers: The console bumps the package and turns the prop on. It waits on this release.

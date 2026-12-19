@@ -121,7 +121,7 @@ The `testing` context has the full rules. It wins over any other test instructio
       Bash done, non-Bash args done, Bash running, Bash done with JSON output, Bash failed, a 24-line output, and a
       tool with no detail.
 - [ ] 4.3 Render check: run `pnpm playground`, turn the toggle on, and compare the seeded reply with the approved
-      board (`console-v2-pending-ux.html?scene=q2` at agentic-conductor `23abd81`) in notion-light and
+      board (`console-v2-pending-ux.html?scene=q2` at the console repo `23abd81`) in notion-light and
       catppuccin-frappe at desktop width and at 390px: all six states, collapsed and expanded. Fix mismatches.
       Turn the toggle off and confirm every row is today's line. Write `## UI evidence` in the PR body with the
       screenshots and the kept differences: no duration on restored rows (D3), `Command` or `Args` in place of

@@ -14,17 +14,17 @@ Recon at `shadowsongs-hub/ui` `origin/main @ a6f3d75`.
 - The package's own runtime (`components/chat-run.ts:131-151`) builds a tool part's `args` from the wire event:
   `path`, `input`, `card`. Its `result` is always the placeholder `"done"` (`chat-run.ts:166,414,451`). The wire
   `tool_result` event has no output (`chat-turn.openapi.json` `ToolResultEvent`, `additionalProperties: false`).
-- The console builds its own parts. HARN-3561 (agentic-conductor, merged to `consolidation/HARN-3560-1 @ bac36da`)
+- The console builds its own parts. The console producer (merged in the console repo)
   captures a bounded, redacted `inputText` (≤500 chars: the `command` string for Bash, else compact JSON of the
   args) and `resultText` (≤2000 chars). Its design D7 maps them in `frontend/src/lib/inbox-chat.ts`:
   `args.inputText` when present, and `result` = `resultFields` when set, else `resultText`, else `"done"`.
-- No timing reaches a tool part: neither the wire events nor HARN-3561 carry a start time or a duration.
+- No timing reaches a tool part: neither the wire events nor the console producer carry a start time or a duration.
 - README Optional features table: `packages/chat/README.md:199-252` (table at `:204`); the `Thread features` bullets follow at
   `:281`. `src/readme.test.ts` fails when a `Thread` prop is missing from the README.
 - Tests: `Thread.test.tsx` (jsdom, `describe("Thread copyAndHighlight")` at `:4223` is the closest pattern);
   `Thread.layout.browser.test.tsx` runs in Chromium with real CSS and has `renderReady(speakers, messages, width)`.
 
-Approved board (operator, Inbox gate 4eeb7e55, 2026-12-19): `Shadowsong27/agentic-conductor`
+Approved board (operator, Inbox gate 4eeb7e55, 2026-12-19): the console repo
 `docs/design/console-v2/console-v2-pending-ux.html` on branch `docs/console-v2-pending-boards @ 23abd81`, scene
 `?scene=q2`. Rendered and inspected at Desktop (notion-light, catppuccin-frappe) and iPhone 390 (catppuccin-frappe).
 
@@ -35,11 +35,11 @@ Approved board (operator, Inbox gate 4eeb7e55, 2026-12-19): `Shadowsong27/agenti
 - An opt-in `expandableTools` prop on `Thread`. Off, nothing changes.
 - On, a tool line with detail draws as the board's expandable row in all six approved states.
 - A tool line without detail stays today's line.
-- Detail comes only from the props `ToolLine` already gets, in the shape HARN-3561 sends.
+- Detail comes only from the props `ToolLine` already gets, in the shape the console producer sends.
 
 **Non-Goals:**
 
-- Capturing tool input or output in any backend (HARN-3561), or turning the row on in the console (HARN-3562).
+- Capturing tool input or output in any backend (the console producer), or turning the row on in the console (The console follow-up).
 - A wire or contract change. The package runtime keeps sending `result: "done"`; its rows show input only.
 - App-specific tool cards. `toolsByName` components draw as today.
 - Syntax highlighting in the panel.
@@ -67,19 +67,19 @@ A pure helper `toolDetail(args, result)` in a new `lib/tool-detail.ts` returns `
 - **Input.** `args.inputText` when it is a non-empty string. Else `args.input` when it is a plain object with at
   least one key (the package runtime's panel input). A string that parses as a JSON object, and an `args.input`
   object, are `inputKind: "args"` and the panel shows `JSON.stringify(value, null, 2)`. Any other string is
-  `inputKind: "command"` and shows as given. A cut JSON string (HARN-3561 ends a cut with `…`) does not parse,
+  `inputKind: "command"` and shows as given. A cut JSON string (the console producer ends a cut with `…`) does not parse,
   so it shows as given under `Command`; nothing is lost.
 - **Preview.** For `command`, the input with runs of whitespace folded to one space (CSS truncates it). For `args`,
   the first string value of `command`, `file_path`, `path`, `notebook_path`, `pattern`, `url`, `query`, in that
   order; else `args.path`; else the compact JSON. With no input, `args.path` or empty.
 - **Output.** `result` when it is a non-empty string other than `"done"`. `"done"` is the placeholder both the
-  package runtime and HARN-3561 D7 use for "no text". An object `result` (HARN-3561's card `resultFields`) is not
+  package runtime and the console producer use for "no text". An object `result` (the console producer's card `resultFields`) is not
   output: card tools draw through `toolsByName`.
 - **Detail** is present when there is input or output.
 
 Rejected:
-- Reading the raw tool args (`args.command`). Neither producer puts them there; HARN-3561 chose `inputText`.
-- A per-tool preview table. HARN-3561 D2 already rejected one for the same reason: it needs upkeep per tool.
+- Reading the raw tool args (`args.command`). Neither producer puts them there; the console producer chose `inputText`.
+- A per-tool preview table. the console producer D2 already rejected one for the same reason: it needs upkeep per tool.
 - Treating every string `result` as output. `"done"` would then open an empty-looking panel on every row of the
   package runtime.
 
@@ -146,7 +146,7 @@ test: nothing here lives in wiring between services.
 
 ## Visual Delta
 
-Board: `Shadowsong27/agentic-conductor` `docs/design/console-v2/console-v2-pending-ux.html @ 23abd81`,
+Board: the console repo `docs/design/console-v2/console-v2-pending-ux.html @ 23abd81`,
 `?scene=q2`. States: (1) collapsed done, Bash and non-Bash; (2) collapsed running; (3) expanded done with Copy;
 (4) expanded error; (5) output at the 220px bound; (6) no detail / flag off.
 
@@ -204,11 +204,11 @@ Searched `origin/main` for `ToolLine`, `chat-tool`, `ToolStatusIcon`, `CopyButto
   `"done"` as the no-text placeholder (D2). README states the rule.
 - **R2** Client-measured durations are missing after a reload, and can be small after a burst replay split across
   reads -> accepted (D3); a backend duration is a later contract change if wanted.
-- **R3** A long output inflates the DOM even when closed -> bounded by the producer (HARN-3561 caps 2000 chars).
+- **R3** A long output inflates the DOM even when closed -> bounded by the producer (the console producer caps 2000 chars).
 - **R4** `Thread.tsx` grows -> the row lives in `ToolRow.tsx` and the helpers in `lib/tool-detail.ts`; `Thread.tsx`
   gains only the prop, the context value, the labels and one branch.
 
 ## Migration Plan
 
-None. Additive release through release-please (`feat(chat)`). HARN-3562 bumps the package in agentic-conductor and
+None. Additive release through release-please (`feat(chat)`). The console follow-up bumps the package in the console repo and
 turns the prop on.
