@@ -1,0 +1,60 @@
+import { describe, expect, it } from "vitest";
+
+import { formatToolDuration, toolDetail } from "./tool-detail.ts";
+
+describe("toolDetail", () => {
+  it("reads a command from args.inputText, folding whitespace in the preview", () => {
+    expect(toolDetail({ inputText: "pnpm -C frontend run lint" }, undefined)).toEqual({
+      input: "pnpm -C frontend run lint",
+      inputKind: "command",
+      preview: "pnpm -C frontend run lint",
+      output: null,
+    });
+    const multi = toolDetail({ inputText: "git add .\n  git commit\n" }, undefined);
+    expect(multi?.preview).toBe("git add . git commit");
+    expect(multi?.input).toBe("git add .\n  git commit\n");
+  });
+
+  it("reads a JSON object as args, pretty-printed, with the preview chosen by key order", () => {
+    const pathFirst = toolDetail({ inputText: '{"path":"src/a.py","start_line":2}' }, undefined);
+    expect(pathFirst?.inputKind).toBe("args");
+    expect(pathFirst?.input).toBe('{\n  "path": "src/a.py",\n  "start_line": 2\n}');
+    expect(pathFirst?.preview).toBe("src/a.py");
+    expect(toolDetail({ input: { pattern: "foo", path: "src" } }, undefined)?.preview).toBe("src");
+    expect(toolDetail({ inputText: '{"n":1}', path: "x.md" }, undefined)?.preview).toBe("x.md");
+    expect(toolDetail({ inputText: '{"n":1}' }, undefined)?.preview).toBe('{"n":1}');
+  });
+
+  it("keeps a cut JSON string as a command with its raw text and no output", () => {
+    const cut = toolDetail({ inputText: '{"a":"b…' }, "done");
+    expect(cut).toEqual({ input: '{"a":"b…', inputKind: "command", preview: '{"a":"b…', output: null });
+  });
+
+  it("shows a non-placeholder string result as output, and no output otherwise", () => {
+    expect(toolDetail({ inputText: "make" }, "lint failed")?.output).toBe("lint failed");
+    for (const result of ["done", "", undefined, { ok: "yes" }]) {
+      expect(toolDetail({ inputText: "make" }, result)?.output).toBeNull();
+    }
+  });
+
+  it("returns null when the part has no input and no output", () => {
+    expect(toolDetail({}, "done")).toBeNull();
+    expect(toolDetail({ path: "a.md" }, "done")).toBeNull();
+    expect(toolDetail({ input: {} }, "done")).toBeNull();
+    expect(toolDetail({ inputText: "" }, undefined)).toBeNull();
+  });
+
+  it("returns a detail with the path as preview when there is output but no input", () => {
+    expect(toolDetail({ path: "a.md" }, "out")).toEqual({ input: null, inputKind: null, preview: "a.md", output: "out" });
+  });
+});
+
+describe("formatToolDuration", () => {
+  it("formats milliseconds, tenths of seconds and minutes", () => {
+    expect(formatToolDuration(0)).toBe("0ms");
+    expect(formatToolDuration(850)).toBe("850ms");
+    expect(formatToolDuration(1800)).toBe("1.8s");
+    expect(formatToolDuration(59_940)).toBe("59.9s");
+    expect(formatToolDuration(125_000)).toBe("2m 05s");
+  });
+});

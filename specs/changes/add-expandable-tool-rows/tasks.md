@@ -31,9 +31,9 @@ The `testing` context has the full rules. It wins over any other test instructio
 <!-- opsx:phase-summary:1:end -->
 
 
-- [ ] 1.1 Add `packages/chat/src/lib/tool-detail.ts` with `toolDetail(args, result)` (D2) and
+- [x] 1.1 Add `packages/chat/src/lib/tool-detail.ts` with `toolDetail(args, result)` (D2) and
       `formatToolDuration(ms)` (D3). Pure functions, no React.
-- [ ] 1.2 Add `packages/chat/src/lib/tool-detail.test.ts` for both functions (new pure module, D7).
+- [x] 1.2 Add `packages/chat/src/lib/tool-detail.test.ts` for both functions (new pure module, D7).
 <!-- opsx:tdd:1.2:begin -->
   - **Input**: pnpm exec vitest run --project unit packages/chat/src/lib/tool-detail.test.ts
   - **Expected Output**: All cases pass; the file fails before 1.1 exists
