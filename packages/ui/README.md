@@ -84,6 +84,38 @@ above. `themeInitScript` is safe to import from a server component.
 app. `defaultMode`, `defaultLight` and `defaultDark` are optional and default to System, Notion Light
 and Notion Dark.
 
+`themes` is optional. Omit it to offer all 17 themes. Set it to a list of theme ids to offer only those.
+The rules:
+
+- Each id must be a known theme, and no id may repeat. The list must hold at least one light and one
+  dark theme. Otherwise `resolveThemeConfig` throws.
+- The menu lists the offered themes in the built-in order, whatever order the list uses.
+- An omitted `defaultLight` or `defaultDark` becomes Notion Light or Notion Dark when the list offers
+  it. Otherwise it becomes the first offered theme of that kind. An explicit default must be in the list.
+- A stored light or dark theme outside the list falls back to the default. The stored value stays in
+  storage until the next save overwrites it.
+- With exactly one light and one dark theme offered, the menu shows only the mode control, not the
+  theme list.
+
+Three examples:
+
+```ts
+// 1. All 17 themes (the same as omitting `themes`).
+<ThemeProvider config={{ storagePrefix: "myapp" }}>
+
+// 2. A curated subset. Notion Light and Notion Dark are the defaults, since both are offered.
+<ThemeProvider config={{
+  storagePrefix: "myapp",
+  themes: ["notion-light", "gruvbox-light", "notion-dark", "gruvbox-dark", "nord"],
+}}>
+
+// 3. Light and dark only: one theme of each kind, with the mode control and no theme list.
+<ThemeProvider config={{
+  storagePrefix: "myapp",
+  themes: ["gruvbox-light", "gruvbox-dark"],
+}}>
+```
+
 ### ThemeMenu
 
 `ThemeMenu` takes optional props. With none given it renders the default icon button and the

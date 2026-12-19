@@ -12,6 +12,7 @@ import {
 import { Check, Palette } from "lucide-react";
 
 import { useTheme } from "./ThemeProvider.tsx";
+import { allowedThemes } from "../lib/config.ts";
 import { Button } from "../ui/button.tsx";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover.tsx";
 import { modeStep, rowStep, stepIndex } from "../lib/keyboard.ts";
@@ -62,7 +63,12 @@ export function ThemeMenu({
   const rowRefs = useRef<(HTMLDivElement | null)[]>([]);
   const modeRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  const rows = listedThemes(state.mode);
+  const rows = listedThemes(state.mode, config);
+  // D6: with one light and one dark theme offered, the theme list and footer have nothing to choose.
+  const offered = allowedThemes(config);
+  const lightDarkOnly =
+    offered.filter((t) => t.kind === "light").length === 1 &&
+    offered.filter((t) => t.kind === "dark").length === 1;
   const groups: readonly RowGroup[] =
     state.mode === "system"
       ? [
@@ -173,59 +179,63 @@ export function ThemeMenu({
           )}
         </div>
 
-        <div role="listbox" aria-label="Themes" className="max-h-[60vh] overflow-y-auto">
-          {groups.map((group) => (
-            <div key={group.heading ?? "all"} role="group" aria-label={group.heading ?? undefined}>
-              {group.heading === null ? null : (
-                <p className="px-2 pt-2 pb-1 text-xs text-muted-foreground">{group.heading}</p>
-              )}
-              {group.themes.map((theme) => {
-                const index = rows.indexOf(theme);
-                const selected = theme.id === (theme.kind === "light" ? state.light : state.dark);
-                return (
-                  <div
-                    key={theme.id}
-                    ref={(el) => {
-                      rowRefs.current[index] = el;
-                    }}
-                    role="option"
-                    aria-selected={selected}
-                    tabIndex={-1}
-                    onClick={() => select(theme.id)}
-                    onKeyDown={(event) => {
-                      if (event.key !== "Enter") return;
-                      event.preventDefault();
-                      select(theme.id);
-                    }}
-                    onFocus={() => preview(theme.id)}
-                    // Only while open: the exit animation moves rows under a still pointer, which would
-                    // otherwise preview a row after the menu has closed.
-                    onPointerEnter={() => {
-                      if (open) preview(theme.id);
-                    }}
-                    className="flex cursor-pointer items-center gap-2.5 rounded-sm px-2 py-1.5 text-sm outline-none hover:bg-accent focus:bg-accent focus:text-accent-foreground"
-                  >
-                    <span
-                      data-theme={theme.id}
-                      className="flex h-[18px] w-11 shrink-0 overflow-hidden rounded-sm border"
+        {lightDarkOnly ? null : (
+          <div role="listbox" aria-label="Themes" className="max-h-[60vh] overflow-y-auto">
+            {groups.map((group) => (
+              <div key={group.heading ?? "all"} role="group" aria-label={group.heading ?? undefined}>
+                {group.heading === null ? null : (
+                  <p className="px-2 pt-2 pb-1 text-xs text-muted-foreground">{group.heading}</p>
+                )}
+                {group.themes.map((theme) => {
+                  const index = rows.indexOf(theme);
+                  const selected = theme.id === (theme.kind === "light" ? state.light : state.dark);
+                  return (
+                    <div
+                      key={theme.id}
+                      ref={(el) => {
+                        rowRefs.current[index] = el;
+                      }}
+                      role="option"
+                      aria-selected={selected}
+                      tabIndex={-1}
+                      onClick={() => select(theme.id)}
+                      onKeyDown={(event) => {
+                        if (event.key !== "Enter") return;
+                        event.preventDefault();
+                        select(theme.id);
+                      }}
+                      onFocus={() => preview(theme.id)}
+                      // Only while open: the exit animation moves rows under a still pointer, which would
+                      // otherwise preview a row after the menu has closed.
+                      onPointerEnter={() => {
+                        if (open) preview(theme.id);
+                      }}
+                      className="flex cursor-pointer items-center gap-2.5 rounded-sm px-2 py-1.5 text-sm outline-none hover:bg-accent focus:bg-accent focus:text-accent-foreground"
                     >
-                      <span className="flex-1 bg-background" />
-                      <span className="flex-1 bg-sidebar" />
-                      <span className="flex-1 bg-foreground" />
-                      <span className="flex-1 bg-link" />
-                    </span>
-                    <span className="min-w-0 flex-1 truncate">{theme.name}</span>
-                    {selected ? <Check className="size-4 shrink-0" aria-hidden /> : null}
-                  </div>
-                );
-              })}
-            </div>
-          ))}
-        </div>
+                      <span
+                        data-theme={theme.id}
+                        className="flex h-[18px] w-11 shrink-0 overflow-hidden rounded-sm border"
+                      >
+                        <span className="flex-1 bg-background" />
+                        <span className="flex-1 bg-sidebar" />
+                        <span className="flex-1 bg-foreground" />
+                        <span className="flex-1 bg-link" />
+                      </span>
+                      <span className="min-w-0 flex-1 truncate">{theme.name}</span>
+                      {selected ? <Check className="size-4 shrink-0" aria-hidden /> : null}
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        )}
 
-        <p className="border-t pt-2 text-xs text-muted-foreground">
-          Light: {lightName} · Dark: {darkName}
-        </p>
+        {lightDarkOnly ? null : (
+          <p className="border-t pt-2 text-xs text-muted-foreground">
+            Light: {lightName} · Dark: {darkName}
+          </p>
+        )}
       </PopoverContent>
     </Popover>
   );

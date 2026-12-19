@@ -56,6 +56,20 @@ describe("parse fallbacks", () => {
     });
     expect(stateFromStorage(() => null, config)).toEqual(DEFAULT_STATE);
   });
+
+  it("falls back to the default for a stored theme the config does not offer", () => {
+    const subset = resolveThemeConfig({ storagePrefix: "docs", themes: ["notion-light", "nord", "notion-dark"] });
+    const stored: Record<string, string> = {
+      [keys.mode]: "system",
+      [keys.light]: "solarized-light",
+      [keys.dark]: "nord",
+    };
+    expect(stateFromStorage((key) => stored[key] ?? null, subset)).toEqual({
+      mode: "system",
+      light: "notion-light",
+      dark: "nord",
+    });
+  });
 });
 
 describe("resolveTheme", () => {
@@ -92,6 +106,12 @@ describe("selectTheme", () => {
   it("returns the same state for an unknown id", () => {
     expect(selectTheme(system, "nope")).toBe(system);
   });
+
+  it("returns the same state for a theme outside the config's list", () => {
+    const subset = resolveThemeConfig({ storagePrefix: "docs", themes: ["gruvbox-light", "gruvbox-dark"] });
+    expect(selectTheme(system, "dracula", subset)).toBe(system);
+    expect(selectTheme(system, "gruvbox-dark", subset)).toEqual({ ...system, dark: "gruvbox-dark" });
+  });
 });
 
 describe("listedThemes", () => {
@@ -100,5 +120,21 @@ describe("listedThemes", () => {
     expect(listedThemes("light")).toHaveLength(6);
     expect(listedThemes("dark")).toHaveLength(11);
     expect(listedThemes("system")).toEqual(THEMES);
+  });
+
+  it("lists only the offered themes when the config has a themes list", () => {
+    const subset = resolveThemeConfig({
+      storagePrefix: "docs",
+      themes: ["nord", "notion-light", "gruvbox-light"],
+    });
+    expect(listedThemes("system", subset).map((t) => t.id)).toEqual([
+      "notion-light",
+      "gruvbox-light",
+      "nord",
+    ]);
+    expect(listedThemes("light", subset).map((t) => t.id)).toEqual([
+      "notion-light",
+      "gruvbox-light",
+    ]);
   });
 });

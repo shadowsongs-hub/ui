@@ -44,4 +44,21 @@ describe("ThemeProvider", () => {
     expect(screen.getByTestId("alpha").textContent).toBe("nord");
     expect(screen.getByTestId("beta").textContent).toBe("notion-dark");
   });
+
+  it("falls back for a stored theme outside its list, and ignores a select of one", () => {
+    window.localStorage.setItem("gamma.theme.dark", "nord");
+    render(
+      <ThemeProvider
+        config={{ storagePrefix: "gamma", themes: ["notion-light", "notion-dark", "tokyo-night"] }}
+      >
+        <Probe id="gamma" />
+      </ThemeProvider>,
+    );
+    expect(screen.getByTestId("gamma").textContent).toBe("notion-dark");
+
+    fireEvent.click(screen.getByRole("button", { name: "select gamma" }));
+
+    expect(screen.getByTestId("gamma").textContent).toBe("notion-dark");
+    expect(window.localStorage.getItem("gamma.theme.dark")).not.toBe("nord");
+  });
 });

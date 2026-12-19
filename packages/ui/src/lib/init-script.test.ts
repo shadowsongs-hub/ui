@@ -73,6 +73,15 @@ describe("themeInitScript", () => {
     expect(run(stored, false, consoleApp)).toEqual({ theme: "nord", dark: true });
   });
 
+  it("falls back to the default for a stored theme outside the config's list", () => {
+    const subset = resolveThemeConfig({
+      storagePrefix: "docs",
+      themes: ["gruvbox-light", "gruvbox-dark"],
+    });
+    const stored = { [keys.mode]: "dark", [keys.light]: "nord", [keys.dark]: "nord" };
+    expect(run(stored, false, subset)).toEqual({ theme: "gruvbox-dark", dark: true });
+  });
+
   it("uses the defaults when storage throws", () => {
     const root = { dataset: {} as Record<string, string>, classList: { toggle: () => {} } };
     const broken = {
