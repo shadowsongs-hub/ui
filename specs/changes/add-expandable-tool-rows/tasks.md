@@ -115,7 +115,7 @@ The `testing` context has the full rules. It wins over any other test instructio
       (`expandableTools` | Off), and a `Thread features` bullet that states the detail rules of D2 (`args.inputText`,
       `args.input`, `result` other than `"done"`), the no-detail fallback, the browser-measured duration (D3), the
       220px output bound, and the label keys of D5.
-- [ ] 4.2 In `playground/`: add an `Expandable tools` toggle next to `Copy and highlight`, wired to the
+- [x] 4.2 In `playground/`: add an `Expandable tools` toggle next to `Copy and highlight`, wired to the
       `expandableTools` prop of both Thread views, and a seeded reply (through `runtime.thread.reset` with
       `ThreadMessageLike` tool-call parts carrying `args.inputText` and string `result`) that holds the board's rows:
       Bash done, non-Bash args done, Bash running, Bash done with JSON output, Bash failed, a 24-line output, and a
