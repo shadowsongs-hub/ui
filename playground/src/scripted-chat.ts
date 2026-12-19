@@ -267,3 +267,28 @@ export function scriptedFetch(delayMs = 150, script: ChatEvent[] = SCRIPT): type
     });
   }) as typeof fetch;
 }
+
+/**
+ * One reply with the board's expandable tool rows: a done Bash call, a done non-Bash call with
+ * args, a running Bash call, a Bash call with JSON output, a failed Bash call, a 24-line output and
+ * a call with no detail, which stays a single line.
+ */
+export function expandableRowMessages(): ThreadMessageLike[] {
+  const lines = Array.from({ length: 24 }, (_, index) => `line ${index + 1}: ok`).join("\n");
+  return [
+    {
+      role: "assistant",
+      content: [
+        { type: "text", text: "Here is the check, step by step." },
+        { type: "tool-call", toolCallId: "e1", toolName: "Bash", args: { inputText: "pnpm -C frontend run lint" }, result: "Checked 42 files." },
+        { type: "tool-call", toolCallId: "e2", toolName: "Read", args: { inputText: '{"path":"src/a.py","start_line":2}' }, result: "done" },
+        { type: "tool-call", toolCallId: "e3", toolName: "Bash", args: { inputText: "pnpm -C frontend run test" } },
+        { type: "tool-call", toolCallId: "e4", toolName: "Bash", args: { inputText: "gh api repos/shadowsongs-hub/ui/pulls" }, result: '[{"number": 12, "title": "feat: rows"}]' },
+        { type: "tool-call", toolCallId: "e5", toolName: "Bash", args: { inputText: "pnpm build" }, result: "pnpm: command not found", isError: true },
+        { type: "tool-call", toolCallId: "e6", toolName: "Bash", args: { inputText: "pnpm -r test" }, result: lines },
+        { type: "tool-call", toolCallId: "e7", toolName: "Read", args: { path: "notes/a.md" }, result: "done" },
+        { type: "text", text: "Done." },
+      ] as ThreadMessageLike["content"],
+    },
+  ];
+}

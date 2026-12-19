@@ -38,6 +38,7 @@ import {
   COMPACT_IDLE_SCRIPT,
   COMPACT_MANUAL_SCRIPT,
   DISCUSSED_SCRIPT,
+  expandableRowMessages,
   ITEMS_SCRIPT,
   modelChangeMessages,
   PROPOSE_SCRIPT,
@@ -690,6 +691,7 @@ function LabelledPanel({ chatFetch }: { readonly chatFetch: typeof fetch }) {
   const [checklistState, setChecklistState] = useState<ChecklistState>("off");
   const [queueOn, setQueueOn] = useState(false);
   const [copyOn, setCopyOn] = useState(false);
+  const [expandOn, setExpandOn] = useState(false);
   // The attach toggle turns on the Thread prop and the runtime's adapter together.
   const [attachOn, setAttachOn] = useState(false);
   const [integratedOn, setIntegratedOn] = useState(false);
@@ -1014,6 +1016,7 @@ function LabelledPanel({ chatFetch }: { readonly chatFetch: typeof fetch }) {
         <Toggle label="Queue while replying" checked={queueOn} onChange={setQueueOn} />
         <Toggle label="Attach images" checked={attachOn} onChange={setAttachOn} />
         <Toggle label="Copy and highlight" checked={copyOn} onChange={setCopyOn} />
+        <Toggle label="Expandable tools" checked={expandOn} onChange={setExpandOn} />
         <Toggle label="Integrated composer" checked={integratedOn} onChange={setIntegratedOn} />
         <Toggle label="Content measure" checked={measureOn} onChange={setMeasureOn} />
         <select
@@ -1063,6 +1066,13 @@ function LabelledPanel({ chatFetch }: { readonly chatFetch: typeof fetch }) {
         <button type="button" className="rounded-md border px-2 py-0.5" onClick={loadModelChange}>
           Model change
         </button>
+        <button
+          type="button"
+          className="rounded-md border px-2 py-0.5"
+          onClick={() => runtime.thread.reset(expandableRowMessages())}
+        >
+          Tool rows
+        </button>
         <button type="button" className="rounded-md border px-2 py-0.5" onClick={reattach}>
           Re-attach
         </button>
@@ -1103,6 +1113,7 @@ function LabelledPanel({ chatFetch }: { readonly chatFetch: typeof fetch }) {
             messageQueue={queueOn}
             attachments={attachOn}
             copyAndHighlight={copyOn}
+            expandableTools={expandOn}
             integratedComposer={integratedOn}
             contentMeasure={measureOn}
             startingTurn={startingTurn}
@@ -1150,6 +1161,7 @@ export function App({
   // The attach toggle turns on the Thread prop and the runtime's adapter together.
   const [attachOn, setAttachOn] = useState(false);
   const [copyOn, setCopyOn] = useState(false);
+  const [expandOn, setExpandOn] = useState(false);
   const [integratedOn, setIntegratedOn] = useState(false);
   const [measureOn, setMeasureOn] = useState(false);
   const [modelChangeShown, setModelChangeShown] = useState(false);
@@ -1231,6 +1243,14 @@ export function App({
             <label className="mb-2 flex items-center gap-1.5 text-sm">
               <input
                 type="checkbox"
+                checked={expandOn}
+                onChange={(event) => setExpandOn(event.target.checked)}
+              />
+              Expandable tools
+            </label>
+            <label className="mb-2 flex items-center gap-1.5 text-sm">
+              <input
+                type="checkbox"
                 checked={integratedOn}
                 onChange={(event) => setIntegratedOn(event.target.checked)}
               />
@@ -1254,10 +1274,18 @@ export function App({
             >
               Model change
             </button>
+            <button
+              type="button"
+              className="mb-2 rounded-md border px-2 py-0.5 text-sm"
+              onClick={() => runtime.thread.reset(expandableRowMessages())}
+            >
+              Tool rows
+            </button>
             <div className="flex h-[32rem] flex-col overflow-hidden rounded-md border">
               <Thread
                 attachments={attachOn}
                 copyAndHighlight={copyOn}
+                expandableTools={expandOn}
                 integratedComposer={integratedOn}
                 contentMeasure={measureOn}
                 modelChangeLine

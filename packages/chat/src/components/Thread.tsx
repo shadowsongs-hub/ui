@@ -87,6 +87,14 @@ import {
   useCopied,
 } from "./CodeBlock.tsx";
 import { ToolItemsPanel, type ToolItemsPanelConfig } from "./ToolItemsPanel.tsx";
+import {
+  TOOL_ROW_DEFAULT_LABELS,
+  ToolRow,
+  ToolRowLabelsContext,
+  type ToolRowLabels,
+  type ToolRowStatus,
+} from "./ToolRow.tsx";
+import { toolDetail } from "../lib/tool-detail.ts";
 
 /** The texts of the composer, its buttons and its helper line. The `labels` prop replaces any of them. */
 export interface ThreadLabels {
@@ -126,14 +134,26 @@ export interface ThreadLabels {
   readonly attachmentNeedsText: string;
   /** The reason Queue does not queue images. */
   readonly attachmentQueue: string;
-  /** The visible text of a code block's Copy button, with `copyAndHighlight` on. */
+  /** The visible text of a code block's Copy button, with `copyAndHighlight` on, and of a tool row's Command or Args Copy button, with `expandableTools` on. */
   readonly copy: string;
   /** The accessible name of a code block's Copy button, with `copyAndHighlight` on. */
   readonly copyCode: string;
-  /** The text and accessible name of a Copy button after a copy, with `copyAndHighlight` on. */
+  /** The text and accessible name of a Copy button after a copy, with `copyAndHighlight` or `expandableTools` on. */
   readonly copied: string;
   /** The text and accessible name of a reply's Copy reply button, with `copyAndHighlight` on. */
   readonly copyReply: string;
+  /** The title of a tool row's input section, for a command string, with `expandableTools` on. */
+  readonly toolCommand: string;
+  /** The title of a tool row's input section, for a JSON object, with `expandableTools` on. */
+  readonly toolArgs: string;
+  /** The title of a tool row's output section, with `expandableTools` on. */
+  readonly toolOutput: string;
+  /** The title of a tool row's output section when the call failed, with `expandableTools` on. */
+  readonly toolErrorOutput: string;
+  /** The text and accessible name of a tool row's output Copy button, with `expandableTools` on. */
+  readonly copyOutput: string;
+  /** The meta text of a tool row whose result has not arrived, with `expandableTools` on. */
+  readonly toolRunning: string;
   /** The marker row after an automatic compaction, near the context limit. */
   readonly compactAuto: string;
   /** The marker row after a compaction the user asked for. */
@@ -164,6 +184,7 @@ const DEFAULT_THREAD_LABELS: ThreadLabels = {
   attachmentNeedsText: "Add a message to send with the images.",
   attachmentQueue: "Images send with your next message, after this reply ends.",
   ...CODE_BLOCK_DEFAULT_LABELS,
+  ...TOOL_ROW_DEFAULT_LABELS,
   compactAuto: "Compacted automatically near the context limit · the agent continues from a summary",
   compactManual: "Compacted by you · the agent continues from a summary",
   compactIdle: "Compacted while idle, before the cache expired · the agent continues from a summary",
@@ -233,6 +254,8 @@ interface ThreadSlots {
   readonly markdownClassName?: string;
   /** Set from the `copyAndHighlight` prop. Off, the code block and the reply row are today's. */
   readonly copyAndHighlight?: boolean;
+  /** Set from the `expandableTools` prop. Off, every tool line is today's line. */
+  readonly expandableTools?: boolean;
 }
 
 const ThreadSlotsContext = createContext<ThreadSlots>({});
@@ -357,11 +380,17 @@ function NoText() {
   return null;
 }
 
-/** One compact muted row per tool call: the tool name, the path it touched, and its status. */
+/**
+ * One compact muted row per tool call: the tool name, the path it touched, and its status. With
+ * `expandableTools` on, a call with input or output is an expandable row instead.
+ */
 export function ToolLine({ toolName, args, result, isError }: ToolCallMessagePartProps) {
+  const { expandableTools } = useThreadSlots();
   const path = typeof args.path === "string" ? args.path : undefined;
   const Icon = toolName === "Edit" || toolName === "Write" ? FilePen : Wrench;
-  const status = result === undefined ? "running" : isError === true ? "failed" : "done";
+  const status: ToolRowStatus = result === undefined ? "running" : isError === true ? "failed" : "done";
+  const detail = expandableTools === true ? toolDetail(args, result) : null;
+  if (detail !== null) return <ToolRow toolName={toolName} detail={detail} status={status} />;
   // The path is one nowrap span in a `minmax(0,1fr)` column. It adds nothing to the min-content
   // width, so a long path truncates instead of widening the card, and a short one keeps its width.
   return (
@@ -637,6 +666,19 @@ export function PendingButton({
       )}
     </>
   );
+}
+
+/** Provides the tool row labels to the thread's tool rows, only when `expandableTools` is on. */
+function ToolRowLabelsScope({
+  on,
+  labels,
+  children,
+}: {
+  readonly on: boolean;
+  readonly labels: ToolRowLabels;
+  readonly children: ReactNode;
+}) {
+  return on ? <ToolRowLabelsContext.Provider value={labels}>{children}</ToolRowLabelsContext.Provider> : children;
 }
 
 /** Provides the code block labels to the thread's markdown, only when `copyAndHighlight` is on. */
@@ -2765,6 +2807,8 @@ const DEFAULT_CONTENT_MEASURE_PX = 780;
  * `copyAndHighlight` highlights the code blocks of a reply, with a header and a Copy button, and
  * draws a Copy reply button under each finished reply. Off by default. An app `SyntaxHighlighter`
  * in `markdownComponents` replaces the highlighted block.
+ * `expandableTools` draws a tool call that has input or output as an expandable row, with its
+ * command or args and output in a panel. Off by default, and a call with neither stays one line.
  * `integratedComposer` draws the composer as one box: the textarea on top, then one bar with attach
  * and the picker on the left and the send-key hint and Send on the right. On, Cmd+Enter and
  * Ctrl+Enter also send, and `labels.sendKey` sets the hint. Off by default.
@@ -2810,6 +2854,7 @@ export function Thread({
   messageQueue,
   attachments = false,
   copyAndHighlight = false,
+  expandableTools = false,
   integratedComposer = false,
   contentMeasure = false,
   userEventRow,
@@ -2902,6 +2947,12 @@ export function Thread({
   /** Highlights code blocks and draws their Copy buttons, and a Copy reply button under each finished reply. Off by default. */
   readonly copyAndHighlight?: boolean;
   /**
+   * Draws a tool call with input or output as an expandable row: a summary with a preview and the
+   * status, and a panel with the command or args and the output, each with a Copy button. Off by
+   * default. Off, or for a call with no input or output, the tool line is today's.
+   */
+  readonly expandableTools?: boolean;
+  /**
    * Draws the composer as one box: the textarea on top, and one bar below with attach and the
    * picker on the left and the send-key hint and Send on the right. On, Cmd+Enter and Ctrl+Enter
    * also send. Off by default, and today's layout and keys stay.
@@ -2947,6 +2998,7 @@ export function Thread({
       markdownComponents,
       markdownClassName,
       copyAndHighlight,
+      expandableTools,
     }),
     [
       UserMessageHeader,
@@ -2957,6 +3009,7 @@ export function Thread({
       markdownComponents,
       markdownClassName,
       copyAndHighlight,
+      expandableTools,
     ],
   );
   const inputId = useId();
@@ -3600,6 +3653,7 @@ export function Thread({
           <ShowTimeContext.Provider value={showMessageTime}>
             <ModelChangeLineContext.Provider value={modelChangeLine}>
               <CodeLabelsScope on={copyAndHighlight} labels={text}>
+                <ToolRowLabelsScope on={expandableTools} labels={text}>
                 <CompactLabelsContext.Provider value={compactLabels}>
                   <ThreadPrimitive.Root
                     className={`chat-thread flex h-full max-h-dvh min-h-0 min-w-0 flex-1 ${sideItems === undefined ? "flex-col" : "flex-row"}`}
@@ -3613,6 +3667,7 @@ export function Thread({
                     {sideItems === undefined || restoring ? null : <ToolItemsPanel config={sideItems} />}
                   </ThreadPrimitive.Root>
                 </CompactLabelsContext.Provider>
+                </ToolRowLabelsScope>
               </CodeLabelsScope>
             </ModelChangeLineContext.Provider>
           </ShowTimeContext.Provider>
