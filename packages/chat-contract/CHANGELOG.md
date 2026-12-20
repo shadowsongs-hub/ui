@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.0](https://github.com/shadowsongs-hub/ui/compare/chat-contract-v0.18.0...chat-contract-v0.19.0) (2026-12-19)
+
+
+### Chores
+
+* **chat-contract:** Synchronize chat versions
+
 ## [0.18.0](https://github.com/shadowsongs-hub/ui/compare/chat-contract-v0.17.0...chat-contract-v0.18.0) (2026-12-08)
 
 
