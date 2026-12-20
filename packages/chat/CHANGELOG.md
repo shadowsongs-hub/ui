@@ -6,8 +6,8 @@
 ### Features
 
 * **chat:** add opt-in expandable tool-call rows ([f354fae](https://github.com/shadowsongs-hub/ui/commit/f354fae5f8bf2ef92e2a1fe7deb985a98f49ac22))
-* **chat:** add opt-in expandable tool-call rows (HARN-3559) ([ed6840e](https://github.com/shadowsongs-hub/ui/commit/ed6840e3274952e2d4c8b300eb678ad694b6450d))
-* **chat:** add tool detail and duration helpers (HARN-3559) ([c632159](https://github.com/shadowsongs-hub/ui/commit/c632159c9468497c90b029e566bb8e68763a5869))
+* **chat:** add opt-in expandable tool-call rows ([ed6840e](https://github.com/shadowsongs-hub/ui/commit/ed6840e3274952e2d4c8b300eb678ad694b6450d))
+* **chat:** add tool detail and duration helpers ([c632159](https://github.com/shadowsongs-hub/ui/commit/c632159c9468497c90b029e566bb8e68763a5869))
 
 ## [0.18.0](https://github.com/shadowsongs-hub/ui/compare/chat-v0.17.0...chat-v0.18.0) (2026-12-08)
 
