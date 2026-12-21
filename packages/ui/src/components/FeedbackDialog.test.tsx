@@ -161,6 +161,27 @@ describe("FeedbackDialog", () => {
     expect((screen.getByLabelText("Details") as HTMLTextAreaElement).value).toBe("The chart is blank");
   });
 
+  it("keeps the text and the screenshot when a send resolves after close", async () => {
+    let resolveSend: (result: FeedbackSendResult) => void = () => {};
+    renderButton(() => new Promise<FeedbackSendResult>((resolve) => (resolveSend = resolve)));
+    openDialog();
+    fireEvent.paste(screen.getByLabelText("Details"), {
+      clipboardData: { items: [{ kind: "file", type: "image/png", getAsFile: () => PNG() }] },
+    });
+    await screen.findByAltText("Screenshot to send");
+    typeDetails("The chart is blank");
+    submit();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await act(async () => {
+      resolveSend({ ok: true });
+    });
+    openDialog();
+
+    expect((screen.getByLabelText("Details") as HTMLTextAreaElement).value).toBe("The chart is blank");
+    expect(screen.getByAltText("Screenshot to send")).toBeTruthy();
+    expect(screen.queryByText("Thanks. We received your feedback.")).toBeNull();
+  });
+
   it("ignores a late 429 after the dialog was reopened", async () => {
     let resolveSend: (result: FeedbackSendResult) => void = () => {};
     renderButton(() => new Promise<FeedbackSendResult>((resolve) => (resolveSend = resolve)));
