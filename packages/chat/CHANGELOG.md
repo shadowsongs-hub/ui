@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.1](https://github.com/shadowsongs-hub/ui/compare/chat-v0.19.0...chat-v0.19.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **release:** drop setup-node registry-url so npm OIDC Trusted Publishing runs ([1cb5da7](https://github.com/shadowsongs-hub/ui/commit/1cb5da7f604951ee253b3ab29bf0b948d6a6d002))
+
 ## [0.19.0](https://github.com/shadowsongs-hub/ui/compare/chat-v0.18.0...chat-v0.19.0) (2026-12-19)
 
 
