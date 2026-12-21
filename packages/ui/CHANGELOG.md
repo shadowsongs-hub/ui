@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.1](https://github.com/shadowsongs-hub/ui/compare/ui-v0.2.0...ui-v0.2.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **ui:** ignore a feedback send reply that lands after close ([c202aec](https://github.com/shadowsongs-hub/ui/commit/c202aece587a014694e44189a84579743ddd2d49))
+* **ui:** ignore a feedback send reply that lands after close ([736709e](https://github.com/shadowsongs-hub/ui/commit/736709e7baf8a4f521732c86a7d2ce79080f6d11))
+
 ## [0.2.0](https://github.com/shadowsongs-hub/ui/compare/ui-v0.1.0...ui-v0.2.0) (2026-12-19)
 
 

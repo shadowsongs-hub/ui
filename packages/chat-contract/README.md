@@ -46,7 +46,7 @@ relative to it.
 The same suite ships as `@shadowsongs-hub/chat-contract` on npmjs.org. Run it with `npx`:
 
 ```bash
-npx -y -p @shadowsongs-hub/chat-contract@0.19.0 chat-conformance --url http://localhost:8000/api/chat-turns # x-release-please-version
+npx -y -p @shadowsongs-hub/chat-contract@0.19.1 chat-conformance --url http://localhost:8000/api/chat-turns # x-release-please-version
 ```
 
 A TypeScript backend test can call the runner directly:
