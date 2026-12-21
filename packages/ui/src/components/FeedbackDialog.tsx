@@ -70,7 +70,8 @@ export interface FeedbackDialogProps {
 
 /**
  * The report-a-problem dialog. The text and the screenshots live here, not in DialogContent,
- * so they survive closing and reopening. A reply to a send from an earlier open is ignored.
+ * so they survive closing and reopening. A reply to a send from before a close or an earlier
+ * open is ignored.
  */
 export function FeedbackDialog({
   open,
@@ -102,8 +103,9 @@ export function FeedbackDialog({
     }
   }
 
+  // Each open and each close starts a new session, so a reply to an earlier send is ignored.
+  // The text and the screenshots are kept.
   useEffect(() => {
-    if (!open) return;
     if (closeTimer.current !== null) clearTimeout(closeTimer.current);
     session.current += 1;
   }, [open]);
