@@ -405,6 +405,23 @@ function NoText() {
 }
 
 /**
+ * The below-card tool dispatch: draws a `toolsByName` tool that did not draw inside the card and
+ * has no registered tool UI. A `toolsInCard` tool and a registered tool UI both drew inside the
+ * card, so this pass draws nothing for them.
+ */
+function BelowCardTool(props: ToolCallMessagePartProps) {
+  const toolsByName = useContext(ToolsByNameContext);
+  const toolsInCard = useContext(ToolsInCardContext);
+  const registered = useAuiState((state) => state.tools.toolUIs[props.toolName]?.[0] !== undefined);
+  const Tool =
+    toolsByName !== undefined && Object.hasOwn(toolsByName, props.toolName)
+      ? toolsByName[props.toolName]
+      : undefined;
+  if (Tool === undefined || toolsInCard?.has(props.toolName) === true || registered) return null;
+  return <Tool {...props} />;
+}
+
+/**
  * One compact muted row per tool call: the tool name, the path it touched, and its status. With
  * `expandableTools` on, a call with input or output is an expandable row instead.
  */
@@ -2063,7 +2080,8 @@ function ReplyCopy() {
 /**
  * An assistant message in the labelled layout: a bordered card with the header, the text and the
  * fallback tools inside it, and the `toolsByName` tools below it. A `toolsInCard` tool draws inside
- * the card instead, at its part position. The card is always drawn, so a streaming reply shows its
+ * the card instead, at its part position. A tool with a registered tool UI draws inside the card at
+ * its part position, never below it. The card is always drawn, so a streaming reply shows its
  * header and dots before the first text arrives.
  */
 function LabelledAssistantMessage({
@@ -2088,19 +2106,6 @@ function LabelledAssistantMessage({
           .filter(([, component]) => component !== undefined)
           .map(([name, component]) => [name, toolsInCard?.has(name) ? component : NoTool]),
       ),
-    [toolsByName, toolsInCard],
-  );
-  // Below the card, a `toolsInCard` tool draws nothing, because it already drew inside the card.
-  const belowCardTools = useMemo(
-    () =>
-      toolsByName === undefined
-        ? undefined
-        : Object.fromEntries(
-            Object.entries(toolsByName).map(([name, component]) => [
-              name,
-              component !== undefined && toolsInCard?.has(name) ? NoTool : component,
-            ]),
-          ),
     [toolsByName, toolsInCard],
   );
   const groupBy = useToolGroupBy(toolsByName);
@@ -2140,7 +2145,7 @@ function LabelledAssistantMessage({
       <MessagePrimitive.Parts
         components={{
           Text: NoText,
-          tools: { ...(belowCardTools === undefined ? {} : { by_name: belowCardTools }), Fallback: NoTool },
+          tools: { Override: BelowCardTool },
         }}
       />
       {copyAndHighlight === true && !markerOnly ? <ReplyCopy /> : null}

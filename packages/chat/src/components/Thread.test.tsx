@@ -845,7 +845,74 @@ describe("Thread labelled layout (speakers)", () => {
   });
 });
 
+const RegisteredTool = makeAssistantToolUI({
+  toolName: "Registered",
+  render: () => <p data-testid="registered">Registered</p>,
+});
+
+const REGISTERED_REPLY: ThreadMessageLike[] = [
+  {
+    role: "assistant",
+    content: [
+      { type: "tool-call", toolCallId: "r1", toolName: "Read", args: { path: "a.md" }, result: "done" },
+      { type: "tool-call", toolCallId: "r2", toolName: "Registered", args: {}, result: "done" },
+      { type: "tool-call", toolCallId: "r3", toolName: "Bash", args: { inputText: "ls" }, result: "done" },
+    ],
+  },
+];
+
 describe("Thread toolsInCard", () => {
+  it.each([
+    { groupTools: false, withByName: false },
+    { groupTools: true, withByName: false },
+    { groupTools: false, withByName: true },
+  ])(
+    "draws a registered tool UI once inside the card (groupTools $groupTools, toolsByName $withByName)",
+    ({ groupTools, withByName }) => {
+      function ByNameRegistered() {
+        return <p data-testid="by-name-registered">By-name</p>;
+      }
+      render(
+        <Chat
+          events={[]}
+          speakers={{ user: "You", assistant: "Agent" }}
+          groupTools={groupTools}
+          toolUIs={<RegisteredTool />}
+          toolsByName={withByName ? { Registered: ByNameRegistered } : undefined}
+          initialMessages={REGISTERED_REPLY}
+        />,
+      );
+
+      const registered = screen.getByTestId("registered");
+      expect(registered.closest(".chat-message-card")).not.toBeNull();
+      expect(registered.closest(".chat-tool-group")).toBeNull();
+      expect(screen.queryByTestId("by-name-registered")).toBeNull();
+    },
+  );
+
+  it("draws nothing below the card for a tool name that is an Object.prototype member", () => {
+    function OtherTool() {
+      return <p data-testid="other-tool">Other</p>;
+    }
+    render(
+      <Chat
+        events={[]}
+        speakers={{ user: "You", assistant: "Agent" }}
+        toolsByName={{ Other: OtherTool }}
+        initialMessages={[
+          {
+            role: "assistant",
+            content: [
+              { type: "tool-call", toolCallId: "p1", toolName: "toString", args: {}, result: "done" },
+            ],
+          },
+        ]}
+      />,
+    );
+
+    expect(document.body.textContent).not.toContain("[object Undefined]");
+  });
+
   it.each([
     { layout: "labelled", speakers: { user: "you", assistant: "agent" }, inCard: true },
     { layout: "plain", speakers: undefined, inCard: false },
@@ -4364,22 +4431,6 @@ describe("Thread groupTools", () => {
     },
   ];
 
-  const RegisteredTool = makeAssistantToolUI({
-    toolName: "Registered",
-    render: () => <p data-testid="registered">Registered</p>,
-  });
-
-  const REGISTERED_REPLY: ThreadMessageLike[] = [
-    {
-      role: "assistant",
-      content: [
-        { type: "tool-call", toolCallId: "r1", toolName: "Read", args: { path: "a.md" }, result: "done" },
-        { type: "tool-call", toolCallId: "r2", toolName: "Registered", args: {}, result: "done" },
-        { type: "tool-call", toolCallId: "r3", toolName: "Bash", args: { inputText: "ls" }, result: "done" },
-      ],
-    },
-  ];
-
   it("TC1: folds adjacent tool calls into a collapsed group with a count-first header", () => {
     const { unmount } = render(<Chat events={[]} groupTools expandableTools initialMessages={GROUP_REPLY} />);
 
@@ -4493,9 +4544,9 @@ describe("Thread groupTools", () => {
     );
     groups = [...document.querySelectorAll<HTMLDetailsElement>("details.chat-tool-group")];
     expect(groups).toHaveLength(2);
-    const labelledRegistered = screen.getAllByTestId("registered");
-    expect(labelledRegistered.some((element) => element.closest(".chat-message-card") !== null)).toBe(true);
-    expect(labelledRegistered.every((element) => element.closest(".chat-tool-group") === null)).toBe(true);
+    const labelledRegistered = screen.getByTestId("registered");
+    expect(labelledRegistered.closest(".chat-message-card")).not.toBeNull();
+    expect(labelledRegistered.closest(".chat-tool-group")).toBeNull();
     expect(groups.every((group) => group.closest(".chat-message-card") !== null)).toBe(true);
   });
 
