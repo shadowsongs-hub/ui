@@ -574,3 +574,74 @@ describe("Thread expandableTools row layout", () => {
     }
   });
 });
+
+// A finished run of 18 tool calls at 390px: one read with a long path and a line range, and
+// enough mixed verbs that the count-first header must truncate on one line.
+const GROUP_LONG_PATH = `/r/App/${"Folder/".repeat(15)}ModelEffortSheet.swift`;
+const GROUP_CALLS = [
+  { toolName: "read_file", args: { input: { AbsolutePath: GROUP_LONG_PATH, StartLine: 1, EndLine: 172 } } },
+  ...Array.from({ length: 4 }, (_, index) => ({
+    toolName: "read_file",
+    args: { input: { AbsolutePath: `/a/b/File${index}.swift` } },
+  })),
+  ...Array.from({ length: 3 }, (_, index) => ({ toolName: "Edit", args: { input: { file_path: `/a/b/E${index}.swift` } } })),
+  ...Array.from({ length: 3 }, (_, index) => ({ toolName: "Grep", args: { input: { pattern: `p${index}` } } })),
+  ...Array.from({ length: 3 }, (_, index) => ({ toolName: "Bash", args: { inputText: `echo ${index}` } })),
+  ...Array.from({ length: 2 }, () => ({ toolName: "WebFetch", args: { input: { url: "https://example.com" } } })),
+  ...Array.from({ length: 2 }, () => ({ toolName: "TodoWrite", args: { input: { todos: [] } } })),
+];
+const GROUP_MESSAGES = [
+  {
+    role: "assistant",
+    content: GROUP_CALLS.map((call, index) => ({
+      type: "tool-call",
+      toolCallId: `g${index}`,
+      toolName: call.toolName,
+      args: call.args,
+      result: "done",
+    })),
+  },
+] as unknown as ThreadMessageLike[];
+
+describe("Thread groupTools layout", () => {
+  it("keeps the header on one line and a ranged row on one line inside a 390px thread", async () => {
+    render(
+      <NarrowApp width={390}>
+        <Chat messages={GROUP_MESSAGES} groupTools expandableTools />
+      </NarrowApp>,
+    );
+    await vi.waitFor(() => {
+      if (document.querySelector("details.chat-tool-group summary") === null) {
+        throw new Error("No tool group yet");
+      }
+    });
+
+    const group = document.querySelector<HTMLDetailsElement>("details.chat-tool-group")!;
+    const header = group.querySelector<HTMLElement>("summary")!;
+    expect(header.getBoundingClientRect().height).toBeLessThanOrEqual(40);
+    expect(header.textContent).toBe("18 steps · 5 reads, 3 edits, 3 searches, 3 commands, 2 fetches, 2 others");
+    const title = header.querySelector<HTMLElement>(".truncate")!;
+    expect(title).not.toBeNull();
+    expect(title.scrollWidth).toBeGreaterThan(title.clientWidth);
+
+    header.click();
+    const rows = [...group.querySelectorAll<HTMLDetailsElement>("details.chat-tool-row")];
+    const rangedRow = rows.find((row) => row.querySelector("summary")?.textContent?.includes("L1–172"))!;
+    expect(rangedRow).toBeDefined();
+    const rangedSummary = rangedRow.querySelector<HTMLElement>("summary")!;
+    expect(rangedSummary.getBoundingClientRect().height).toBeLessThanOrEqual(34);
+    expect(rangedSummary.textContent).toContain("ModelEffortSheet.swift");
+    const chip = [...rangedSummary.querySelectorAll<HTMLElement>("span")].find(
+      (span) => span.textContent === "L1–172",
+    )!;
+    expect(chip).toBeDefined();
+    const chipRect = chip.getBoundingClientRect();
+    expect(chipRect.width).toBeGreaterThan(0);
+    expect(chipRect.right).toBeLessThanOrEqual(rangedRow.getBoundingClientRect().right + 1);
+    expect(chip.scrollWidth).toBeLessThanOrEqual(chip.clientWidth + 1);
+
+    for (const element of document.querySelectorAll<HTMLElement>('[data-testid="narrow"] *')) {
+      expect(element.getBoundingClientRect().width, element.className).toBeLessThanOrEqual(391);
+    }
+  });
+});
