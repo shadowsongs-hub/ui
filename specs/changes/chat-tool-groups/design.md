@@ -29,12 +29,10 @@ Recon at `origin/main @ c202aec` (shadowsongs-hub/ui).
 
 ### Reference design
 
-Approved board: Shadowsong27/conductor-ios, branch `docs/ios-chat-polish-board`, commit
-`d2fd3396c721f2aba1f99a9a6e6791d03fa8875e`, path `docs/design/ios-chat-polish-preview.html` (verified present at that
-commit in the canonical conductor-ios clone). The ticket names it as the approved reference. The epic policy for
-HARN-4897 says `ui_design_board: required`, and this board covers the tool group. The board has no PNGs; it was
-rendered with headless Chromium at 1400px (catppuccin-frappe) and inspected. Relevant regions: `.tool-group` (lines
-231-282 CSS, 555-645 markup).
+Approved board: the approved iOS board, path `docs/design/ios-chat-polish-preview.html`. The ticket names it as the
+approved reference, and this board covers the tool group. The board has no PNGs; it was rendered with headless
+Chromium at 1400px (catppuccin-frappe) and inspected. Relevant regions: `.tool-group` (lines 231-282 CSS, 555-645
+markup).
 
 ## Goals / Non-Goals
 
@@ -45,9 +43,9 @@ rendered with headless Chromium at 1400px (catppuccin-frappe) and inspected. Rel
 - agy/Codex previews: `CommandLine`, `Path`, `AbsolutePath`, `TargetFile`, basename, `L<start>–<end>` range chip.
 
 **Non-Goals:**
-- The iOS app (HARN-5173) and Conductor Web adoption (HARN-5178).
+- The iOS app and the web console adoption.
 - Board regions outside the tool group: the composer dock, the queue tray, the model/effort sheet, the type scale,
-  and the `Working · 5 tool calls` status line. They belong to HARN-5173 (iOS) and the web app; this ticket names only
+  and the `Working · 5 tool calls` status line. They belong to the iOS app and the web console; this ticket names only
   the tool group, its header and the row preview.
 - Localised count text (see D5).
 - Any change to `toolsByName` or `toolsInCard` behaviour.
@@ -72,16 +70,20 @@ With `groupTools` on, the parts pass that draws the fallback tools uses `Message
 - In `LabelledAssistantMessage`: the inside-card pass only. The below-card pass stays `MessagePrimitive.Parts`, because
   it draws only by-name tools, which are never grouped.
 
-`groupBy(part)`: `["group-tools"]` for a `tool-call` part whose `toolName` has no defined component in `toolsByName`;
-`[]` for everything else. A by-name tool (whether it draws in the card via `toolsInCard`, or below it) is ungrouped,
-so it breaks the run, and two runs on either side of it are two groups. Text and compact data parts also break runs.
-`groupBy` is built in a `useMemo` on `toolsByName`, so the tree memo holds across renders.
+`groupBy(part, context)`: `["group-tools"]` for a `tool-call` part whose `toolName` has no defined component in
+`toolsByName` and no registered tool UI in `context.toolUIs[toolName]?.[0]`; `[]` for everything else. A by-name tool
+(whether it draws in the card via `toolsInCard`, or below it) is ungrouped, so it breaks the run, and two runs on
+either side of it are two groups. A tool with a registered tool UI (makeAssistantToolUI, useAssistantToolUI, toolkit or
+an MCP app UI) is not an ordinary call either: it stays outside the group and ends the run like a by-name tool. Text
+and compact data parts also break runs. `groupBy` is built in a `useMemo` on `toolsByName`, so the tree memo holds
+across renders.
 
 The render function dispatches on `part.type`, mirroring today's `components`:
 - `"group-tools"` → `<ToolGroup indices={part.indices}>{children}</ToolGroup>`.
 - `"text"` → `<AssistantText />` (the default layout) or the same `AssistantText` inside the card.
-- `"tool-call"` → the by-name component for that pass (`toolsByName[name]` in the default layout, `cardTools[name]` in
-  the card), else `<ToolLine {...part} />`.
+- `"tool-call"` → the registered tool UI `part.toolUI` first (null when there is none), then the by-name component
+  for that pass (`toolsByName[name]` in the default layout, `cardTools[name]` in the card), else
+  `<ToolLine {...part} />`. With `groupTools` off the registered tool UI keeps precedence as `Parts` resolves it.
 - `"data"` → `CompactMarker` for `COMPACT_PART_NAME` in the default layout (as `COMPACT_DATA_COMPONENTS`), else `null`.
 - anything else → `null`.
 - `indicator="never"`, so no extra trailing render appears; `Thinking` and `StillWriting` keep drawing as today.
@@ -151,7 +153,7 @@ Rejected:
 
 The count text is not added to `ThreadLabels`. A faithful set needs singular and plural templates for steps, done,
 running, failed and six verbs (about 22 keys), or a function-valued label, which breaks the string-only
-`ThreadLabels` contract and `withLabels` merge (`Thread.tsx:684-695`). Every consumer today is English (Conductor Web).
+`ThreadLabels` contract and `withLabels` merge (`Thread.tsx:684-695`). Every consumer today is English (the web console).
 The text lives in `formatToolGroupSummary`, so a later localisation change has one place to edit.
 
 Rejected: template keys with `{n}` placeholders (no such pattern exists in the package today, and 22 keys for one
@@ -185,7 +187,7 @@ and `[&_p.chat-tool]:my-0 [&_p.chat-tool]:px-2`. The list has a top border and `
 
 ## Visual Delta
 
-Board: conductor-ios `docs/design/ios-chat-polish-preview.html` @ `d2fd339`, regions `.tool-group`, `.tool-group-hdr`,
+Board: the approved iOS board, `docs/design/ios-chat-polish-preview.html`, regions `.tool-group`, `.tool-group-hdr`,
 `.tool-list`, `.tool-row-btn`, `.tool-range`.
 
 - (a) Surface elevation: the group card is `bg-card` with `border` and `rounded-lg` (board `--card`, `--border`,
@@ -206,7 +208,7 @@ Kept differences (stated in the render check):
 - Row text size 11.5px vs board 12px (package row scale from `add-expandable-tool-rows`).
 
 Region map: tool group card, header, collapsed default, rows, range chip → this ticket. Composer dock, queue tray,
-model/effort sheet, type scale, status line → HARN-5173 (iOS) and the web app's own tickets.
+model/effort sheet, type scale, status line → the iOS app and the web console's own tickets.
 
 Render recipe: `pnpm playground` (`scripts/playground.ts dev`) serves `playground/` with the packed packages, as in
 `specs/changes/add-expandable-tool-rows/design.md`. The render task uses a new `Group tools` toggle and seeded reply.

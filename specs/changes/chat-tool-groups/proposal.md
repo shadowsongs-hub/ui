@@ -2,9 +2,9 @@
 
 A coding reply often makes many tool calls in a row. Today `@shadowsongs-hub/chat` draws each call as its own
 line or expandable row. A long run pushes the answer text far down, and a mobile thread fills with tool rows.
-The approved iOS chat polish board (conductor-ios `docs/design/ios-chat-polish-preview.html` @ `d2fd339`) folds a run
-of tool calls into one collapsed card with a count-first header. Conductor Web (HARN-5178) consumes this package,
-and the iOS app (HARN-5173) builds the same card natively, so the web package needs the same behaviour.
+The approved iOS board (`docs/design/ios-chat-polish-preview.html`) folds a run of tool calls into one collapsed
+card with a count-first header. The web console consumes this package, and the iOS app builds the same card
+natively, so the web package needs the same behaviour.
 
 Antigravity (agy) and Codex tool calls also read badly today. Their input keys (`CommandLine`, `AbsolutePath`,
 `TargetFile`, `StartLine`) are not preview keys, so their rows show raw JSON in the summary.
@@ -32,5 +32,5 @@ shows the basename instead of the full path. The full path stays in the Args pan
   `packages/chat/src/lib/tool-detail.ts`, new `lib/tool-groups.ts`; their tests.
 - Docs and demo: `packages/chat/README.md`, `playground/src/App.tsx`, `playground/src/scripted-chat.ts`.
 - Release: a `feat(chat)` commit opens a chat and chat-contract minor release through release-please.
-  HARN-5178 (Conductor Web) waits for that release.
+  The web console waits for that release.
 - No dependency change. It uses `MessagePrimitive.GroupedParts` from the installed `@assistant-ui/react` 0.15.31.

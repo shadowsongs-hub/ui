@@ -16,11 +16,9 @@ The `testing` context has the full rules. It wins over any other test instructio
 <!-- opsx:repos-table:begin -->
 ## Repositories & Branches
 
-| Repo | Path | Branch | Role |
-|------|------|--------|------|
-| `ui` | `~/repos/ui` | `feat/chat-tool-groups` | Code changes — groupTools tool group, summary, tool-detail previews, tests, README, playground |
-| `conductor-ios` | `~/repos/conductor-ios` | `docs/ios-chat-polish-board` | Not involved — holds the approved board (read only); iOS work is HARN-5173 |
-| `agentic-conductor` | `~/repos/agentic-conductor` | `main` | Not involved — Conductor Web adopts the release in HARN-5178 |
+| Repo | Branch | Role |
+|------|--------|------|
+| `ui` | `feat/chat-tool-groups` | Code changes — groupTools tool group, summary, tool-detail previews, tests, README, playground |
 <!-- opsx:repos-table:end -->
 
 ## 1. Tool detail previews and range
@@ -159,7 +157,7 @@ The `testing` context has the full rules. It wins over any other test instructio
       `Expandable tools`, passed as `groupTools` in both thread demos, and a seeded reply with a finished run
       (3 reads with agy `AbsolutePath` + `StartLine`/`EndLine`, one `mcp_x_batch_search`), a text part, a by-name or
       text break, and a running run (4 done, 1 running `run_command` with `CommandLine`).
-- [ ] 4.3 Render check: run `pnpm playground`, turn on `Group tools` and `Expandable tools`, screenshot the seeded reply
+- [x] 4.3 Render check: run `pnpm playground`, turn on `Group tools` and `Expandable tools`, screenshot the seeded reply
       at desktop (notion-light, catppuccin-frappe) and 390px (catppuccin-frappe), and compare with the board's
       `.tool-group` regions (design Visual Delta). Fix mismatches. Write `## UI evidence` in the PR body with the
       screenshots and the kept differences listed in design.md.
