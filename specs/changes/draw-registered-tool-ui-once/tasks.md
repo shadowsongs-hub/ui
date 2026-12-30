@@ -82,7 +82,7 @@ The `testing` context has the full rules. It wins over any other test instructio
   - **Expected Output**: Exit code 0 for every command.
   - **Validation**: Zero lint errors, zero type errors, zero failed tests, every package builds.
 <!-- opsx:tdd:2.2:end -->
-- [ ] 2.3 Render check: run `pnpm playground`, turn on the labelled layout, and screenshot a reply with tool calls
+- [x] 2.3 Render check: run `pnpm playground`, turn on the labelled layout, and screenshot a reply with tool calls
       (notion-light and catppuccin-frappe). Confirm it matches the pre-change layout (Visual Delta: no visible
       change, the playground registers no tool UI). Write `## UI evidence` in the PR body with the screenshots.
 <!-- opsx:tdd:2.3:begin -->
@@ -90,7 +90,7 @@ The `testing` context has the full rules. It wins over any other test instructio
   - **Expected Output**: The labelled reply card and its tool lines look as before the change.
   - **Validation**: PR body has ## UI evidence with both screenshots.
 <!-- opsx:tdd:2.3:end -->
-- [ ] 2.4 Commit with a `fix(chat): ...` Conventional Commit message. No ticket key or private repository name in
+- [x] 2.4 Commit with a `fix(chat): ...` Conventional Commit message. No ticket key or private repository name in
       any file or commit message.
 
 <!-- opsx:metadata:begin -->
