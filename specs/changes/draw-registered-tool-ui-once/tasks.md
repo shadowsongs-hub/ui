@@ -31,7 +31,7 @@ The `testing` context has the full rules. It wins over any other test instructio
 <!-- opsx:phase-summary:1:end -->
 
 
-- [ ] 1.1 In `packages/chat/src/components/Thread.test.tsx`, next to `describe("Thread toolsInCard")`, add one
+- [x] 1.1 In `packages/chat/src/components/Thread.test.tsx`, next to `describe("Thread toolsInCard")`, add one
       `it.each` test over three cases (D3): `groupTools` off, `groupTools` on, and `groupTools` off with the
       registered name also in `toolsByName`. Each renders the `Chat` helper with `speakers`, a `makeAssistantToolUI`
       registration passed as `toolUIs`, and a settled reply that has the registered tool call between two ordinary
@@ -45,7 +45,7 @@ The `testing` context has the full rules. It wins over any other test instructio
     - TC2: same render with groupTools off and the registered name also in toolsByName (not in toolsInCard) → exactly one element for that tool, the registered UI, inside .chat-message-card; the toolsByName component is absent
     - TC3: toolsByName and toolsInCard placement for tools with no registered UI → covered by "Thread toolsInCard draws a listed by-name tool inside the reply in the $layout layout"
 <!-- opsx:tdd:1.1:end -->
-- [ ] 1.2 In `packages/chat/src/components/Thread.tsx`, add the module-level `BelowCardTool` and switch the
+- [x] 1.2 In `packages/chat/src/components/Thread.tsx`, add the module-level `BelowCardTool` and switch the
       below-card pass of `LabelledAssistantMessage` to `tools: { Override: BelowCardTool }`; remove the
       `belowCardTools` memo; update the component's doc comment to say a registered tool UI draws inside the card
       (D1, D2). Leave `cardTools`, the card pass and the `groupTools` grouped card pass as they are.
@@ -55,7 +55,7 @@ The `testing` context has the full rules. It wins over any other test instructio
   - **Validation**: Zero failed tests; pnpm typecheck exits 0.
   - **Note**: Read the registry with a boolean selector: useAuiState((s) => s.tools.toolUIs[props.toolName]?.[0] !== undefined) (design R3).
 <!-- opsx:tdd:1.2:end -->
-- [ ] 1.3 In the `groupTools` test "keeps a registered tool UI outside the groups in the default and labelled
+- [x] 1.3 In the `groupTools` test "keeps a registered tool UI outside the groups in the default and labelled
       layouts", change the labelled assertion from `getAllByTestId("registered").some(...)` to exactly one element,
       inside `.chat-message-card` and outside `.chat-tool-group` (D3, R1).
 <!-- opsx:tdd:1.3:begin -->
@@ -74,9 +74,9 @@ The `testing` context has the full rules. It wins over any other test instructio
 <!-- opsx:phase-summary:2:end -->
 
 
-- [ ] 2.1 In `packages/chat/README.md`, extend the `speakers` bullet (labelled layout): a tool with a registered
+- [x] 2.1 In `packages/chat/README.md`, extend the `speakers` bullet (labelled layout): a tool with a registered
       tool UI (for example `useAssistantToolUI`) draws once, inside the card at its part position.
-- [ ] 2.2 Run `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm -r build`; all pass.
+- [x] 2.2 Run `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm -r build`; all pass.
 <!-- opsx:tdd:2.2:begin -->
   - **Input**: pnpm lint && pnpm typecheck && pnpm test && pnpm -r build
   - **Expected Output**: Exit code 0 for every command.
