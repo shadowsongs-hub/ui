@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.20.0](https://github.com/shadowsongs-hub/ui/compare/chat-contract-v0.19.0...chat-contract-v0.20.0) (2026-12-30)
+
+
+### Features
+
+* **chat-contract:** add optional tool preview text fields ([057d73b](https://github.com/shadowsongs-hub/ui/commit/057d73bca37412bc0e6259347940558c8675106d))
+* **chat-contract:** add optional tool preview text fields (schema 1.8.0) ([cdfc577](https://github.com/shadowsongs-hub/ui/commit/cdfc5778bdb58389386b0c3d4b572fda429d292a))
+
 ## [0.19.0](https://github.com/shadowsongs-hub/ui/compare/chat-contract-v0.18.0...chat-contract-v0.19.0) (2026-12-19)
 
 
