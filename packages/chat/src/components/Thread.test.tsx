@@ -4365,13 +4365,14 @@ describe("Thread groupTools", () => {
   ];
 
   it("TC1: folds adjacent tool calls into a collapsed group with a count-first header", () => {
-    render(<Chat events={[]} groupTools expandableTools initialMessages={GROUP_REPLY} />);
+    const { unmount } = render(<Chat events={[]} groupTools expandableTools initialMessages={GROUP_REPLY} />);
 
     const group = document.querySelector<HTMLDetailsElement>("details.chat-tool-group")!;
     expect(group).not.toBeNull();
     expect(group.open).toBe(false);
     expect(group.dataset.status).toBe("done");
     expect(group.querySelector("summary")!.textContent).toBe("3 steps · 1 read, 1 search, 1 command");
+    expect(group.querySelector("summary .sr-only")).toBeNull();
 
     expect(screen.getByText("Before the tools.").closest(".chat-tool-group")).toBeNull();
     expect(screen.getByText("After the tools.").closest(".chat-tool-group")).toBeNull();
@@ -4379,6 +4380,36 @@ describe("Thread groupTools", () => {
     fireEvent.click(group.querySelector("summary")!);
     expect(group.open).toBe(true);
     expect(group.querySelectorAll("details.chat-tool-row")).toHaveLength(3);
+    unmount();
+
+    render(
+      <Chat
+        events={[]}
+        groupTools
+        expandableTools
+        initialMessages={[
+          {
+            role: "assistant",
+            content: [
+              { type: "tool-call", toolCallId: "f1", toolName: "Read", args: { path: "a.md" }, result: "done" },
+              {
+                type: "tool-call",
+                toolCallId: "f2",
+                toolName: "Read",
+                args: { path: "b.md" },
+                result: "boom",
+                isError: true,
+              },
+            ],
+          },
+        ]}
+      />,
+    );
+    const failed = document.querySelector<HTMLDetailsElement>("details.chat-tool-group")!;
+    expect(failed.dataset.status).toBe("failed");
+    const failedSummary = failed.querySelector("summary")!;
+    expect(failedSummary.querySelector(".sr-only")!.textContent).toBe(", 1 failed");
+    expect(failedSummary.textContent).toBe("2 steps · 2 reads, 1 failed");
   });
 
   it("TC2: keeps a by-name tool outside the groups in the default and labelled layouts", () => {

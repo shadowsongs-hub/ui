@@ -38,6 +38,7 @@ export function ToolGroup({
   const separator = text.indexOf(" · ");
   const head = separator === -1 ? text : text.slice(0, separator);
   const tail = separator === -1 ? "" : text.slice(separator + 3);
+  const finishedWithFailures = summary.running === 0 && summary.failed > 0;
   return (
     <details
       className="chat-tool-group group/toolgroup my-1.5 min-w-0 overflow-hidden rounded-lg border bg-card text-xs"
@@ -51,6 +52,7 @@ export function ToolGroup({
             <span className="font-normal text-muted-foreground">{` · ${tail}`}</span>
           )}
         </span>
+        {finishedWithFailures ? <span className="sr-only">{`, ${summary.failed} failed`}</span> : null}
         <ChevronRight
           className="size-3.5 shrink-0 text-muted-foreground motion-safe:transition-transform group-open/toolgroup:rotate-90"
           aria-hidden
