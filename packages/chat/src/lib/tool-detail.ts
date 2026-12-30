@@ -79,18 +79,23 @@ function basename(path: string): string {
   return slash === -1 ? trimmed : trimmed.slice(slash + 1);
 }
 
-/** The first non-empty string among the preview keys, else `args.path`, else the compact JSON. */
-function argsPreview(input: Record<string, unknown>, args: Readonly<Record<string, unknown>>): string {
+/** The preview and whether it comes from `args.path` rather than a key of the input object. */
+function argsPreview(
+  input: Record<string, unknown>,
+  args: Readonly<Record<string, unknown>>,
+): { readonly preview: string; readonly fromArgsPath: boolean } {
   for (const key of PREVIEW_KEYS) {
     const value = input[key];
     if (typeof value === "string" && value !== "") {
-      if (key === "command" || key === "CommandLine") return foldWhitespace(value);
-      if (PATH_PREVIEW_KEYS.has(key)) return basename(value);
-      return value;
+      if (key === "command" || key === "CommandLine") return { preview: foldWhitespace(value), fromArgsPath: false };
+      if (PATH_PREVIEW_KEYS.has(key)) return { preview: basename(value), fromArgsPath: false };
+      return { preview: value, fromArgsPath: false };
     }
   }
-  if (typeof args.path === "string" && args.path !== "") return basename(args.path);
-  return JSON.stringify(input);
+  if (typeof args.path === "string" && args.path !== "") {
+    return { preview: basename(args.path), fromArgsPath: true };
+  }
+  return { preview: JSON.stringify(input), fromArgsPath: false };
 }
 
 /** The line range of the input, from integer `StartLine` and `EndLine`. */
@@ -110,9 +115,11 @@ function argsRange(input: Record<string, unknown> | null): string | null {
  */
 export function toolDetail(args: Readonly<Record<string, unknown>>, result: unknown): ToolDetail | null {
   const text = typeof args.inputText === "string" && args.inputText !== "" ? args.inputText : undefined;
+  const argsPath = typeof args.path === "string" && args.path !== "" ? args.path : null;
   let input: string | null = null;
   let inputKind: ToolDetail["inputKind"] = null;
-  let preview = typeof args.path === "string" ? basename(args.path) : "";
+  let preview = argsPath !== null ? basename(argsPath) : "";
+  let fromArgsPath = argsPath !== null;
   let inputObject: Record<string, unknown> | null = null;
   if (text !== undefined) {
     const object = parseObject(text);
@@ -120,11 +127,14 @@ export function toolDetail(args: Readonly<Record<string, unknown>>, result: unkn
       input = text;
       inputKind = "command";
       preview = foldWhitespace(text);
+      fromArgsPath = false;
     } else {
       input = JSON.stringify(object, null, 2);
       inputKind = "args";
       inputObject = object;
-      preview = argsPreview(object, args);
+      const parsed = argsPreview(object, args);
+      preview = parsed.preview;
+      fromArgsPath = parsed.fromArgsPath;
     }
   } else {
     const object = objectWithKeys(args.input);
@@ -132,12 +142,19 @@ export function toolDetail(args: Readonly<Record<string, unknown>>, result: unkn
       input = JSON.stringify(object, null, 2);
       inputKind = "args";
       inputObject = object;
-      preview = argsPreview(object, args);
+      const parsed = argsPreview(object, args);
+      preview = parsed.preview;
+      fromArgsPath = parsed.fromArgsPath;
     }
   }
-  const range = argsRange(inputObject);
   const output = typeof result === "string" && result !== "" && result !== "done" ? result : null;
   if (input === null && output === null) return null;
+  if (fromArgsPath && argsPath !== null && preview !== argsPath) {
+    inputObject = { ...(inputObject ?? {}), path: argsPath };
+    input = JSON.stringify(inputObject, null, 2);
+    inputKind = "args";
+  }
+  const range = argsRange(inputObject);
   return { input, inputKind, preview, range, output };
 }
 

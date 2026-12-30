@@ -14,6 +14,7 @@ describe("toolDetail", () => {
     const multi = toolDetail({ inputText: "git add .\n  git commit\n" }, undefined);
     expect(multi?.preview).toBe("git add . git commit");
     expect(multi?.input).toBe("git add .\n  git commit\n");
+    expect(toolDetail({ inputText: "make all", path: "src/a.md" }, undefined)?.input).toBe("make all");
   });
 
   it("reads a JSON object as args, pretty-printed, with the preview chosen by key order", () => {
@@ -25,6 +26,16 @@ describe("toolDetail", () => {
     expect(toolDetail({ input: { pattern: "foo", path: "src" } }, undefined)?.preview).toBe("src");
     expect(toolDetail({ inputText: '{"n":1}', path: "x.md" }, undefined)?.preview).toBe("x.md");
     expect(toolDetail({ inputText: '{"n":1}' }, undefined)?.preview).toBe('{"n":1}');
+    expect(toolDetail({ path: "src/a.md", input: { content: "x" } }, "out")).toEqual({
+      input: '{\n  "content": "x",\n  "path": "src/a.md"\n}',
+      inputKind: "args",
+      preview: "a.md",
+      range: null,
+      output: "out",
+    });
+    expect(toolDetail({ inputText: '{"content":"x"}', path: "src/a.md" }, undefined)?.input).toBe(
+      '{\n  "content": "x",\n  "path": "src/a.md"\n}',
+    );
   });
 
   it("keeps a cut JSON string as a command with its raw text and no output", () => {
@@ -48,6 +59,7 @@ describe("toolDetail", () => {
   it("returns null when the part has no input and no output", () => {
     expect(toolDetail({}, "done")).toBeNull();
     expect(toolDetail({ path: "a.md" }, "done")).toBeNull();
+    expect(toolDetail({ path: "src/a.md" }, "done")).toBeNull();
     expect(toolDetail({ input: {} }, "done")).toBeNull();
     expect(toolDetail({ inputText: "" }, undefined)).toBeNull();
   });
@@ -56,6 +68,13 @@ describe("toolDetail", () => {
     expect(toolDetail({ path: "a.md" }, "out")).toEqual({
       input: null,
       inputKind: null,
+      preview: "a.md",
+      range: null,
+      output: "out",
+    });
+    expect(toolDetail({ path: "src/a.md" }, "out")).toEqual({
+      input: '{\n  "path": "src/a.md"\n}',
+      inputKind: "args",
       preview: "a.md",
       range: null,
       output: "out",
