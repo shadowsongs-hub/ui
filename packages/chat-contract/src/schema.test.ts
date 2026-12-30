@@ -128,6 +128,8 @@ describe("ChatEvent schema", () => {
   it("TC2: tool validates with and without path", () => {
     expect(validate("ChatEvent", { type: "tool", id: "t1", name: "Read" }).valid).toBe(true);
     expect(validate("ChatEvent", { type: "tool", id: "t1", name: "Read", path: "a.md" }).valid).toBe(true);
+    expect(validate("ChatEvent", { type: "tool", id: "t1", name: "Read", inputText: "Read a.md" }).valid).toBe(true);
+    expect(validate("ChatEvent", { type: "tool", id: "t1", name: "Read", inputText: 1 }).valid).toBe(false);
   });
 
   it("TC2b: tool with an object input validates", () => {
@@ -162,8 +164,24 @@ describe("ChatEvent schema", () => {
     expect(validate("ChatEvent", { type: "tool", id: "t1", name: "Read" }).valid).toBe(true);
   });
 
-  it("TC2j: tool with path, input and card validates", () => {
-    expect(validate("ChatEvent", { type: "tool", id: "t1", name: "Read", path: "a.md", input: { file: "a.md" }, card: { title: "a.md" } }).valid).toBe(true);
+  it("TC2j: tool with path, input, inputText and card validates", () => {
+    expect(validate("ChatEvent", { type: "tool", id: "t1", name: "Read", path: "a.md", input: { file: "a.md" }, inputText: "Read a.md", card: { title: "a.md" } }).valid).toBe(true);
+  });
+
+  it("tool_result validates with and without the preview fields", () => {
+    const base = { type: "tool_result", id: "t1", isError: false };
+    expect(validate("ChatEvent", base).valid).toBe(true);
+    expect(
+      validate("ChatEvent", { ...base, inputText: "Read a.md", resultText: "line 1", resultChars: 120 }).valid,
+    ).toBe(true);
+  });
+
+  it("tool_result rejects wrong preview field types", () => {
+    const base = { type: "tool_result", id: "t1", isError: false };
+    expect(validate("ChatEvent", { ...base, inputText: 1 }).valid).toBe(false);
+    expect(validate("ChatEvent", { ...base, resultText: 1 }).valid).toBe(false);
+    expect(validate("ChatEvent", { ...base, resultChars: "120" }).valid).toBe(false);
+    expect(validate("ChatEvent", { ...base, resultChars: 1.5 }).valid).toBe(false);
   });
 
   it("TC3: error with code interrupted validates; code nope is rejected", () => {
@@ -352,7 +370,7 @@ describe("sendTurn multipart/form-data", () => {
     expect(encoding?.contentType).toBe("image/png, image/jpeg, image/gif, image/webp");
   });
 
-  it("TC6: info.version is 1.7.0", () => {
-    expect(contractDocument.info.version).toBe("1.7.0");
+  it("TC6: info.version is 1.8.0", () => {
+    expect(contractDocument.info.version).toBe("1.8.0");
   });
 });

@@ -615,7 +615,8 @@ defines these routes, relative to the backend's base URL:
 - `/chats/{chatId}/turns/{turnId}/retry`
 - `/chats/{chatId}/turns/{turnId}/actions/{actionId}`
 
-`info.version` in the schema is the schema version, now `1.7.0`. A breaking change bumps the major version.
+`info.version` in the schema is the schema version, now `1.8.0`. A breaking change bumps the major version.
+`1.8.0` adds the optional `inputText` on `tool`, and the optional `inputText`, `resultText` and `resultChars` on `tool_result`: short, already-redacted previews of the tool call and its result. A backend that never sends them stays valid.
 `1.7.0` adds the optional `commitSha` on `done`. A backend that never sends it stays valid.
 `1.6.0` adds the `idle` compact trigger. A backend that never sends it stays valid.
 `1.5.0` adds the `compact` event. A backend that sends no `compact` event stays valid.

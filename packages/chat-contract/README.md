@@ -14,7 +14,8 @@ itself, and a reference stub. It is published as `@shadowsongs-hub/chat-contract
 
 ## Version rule
 
-`info.version` is the schema version, now `1.7.0`. A breaking change bumps the major version.
+`info.version` is the schema version, now `1.8.0`. A breaking change bumps the major version.
+`1.8.0` adds the optional `inputText` on `tool`, and the optional `inputText`, `resultText` and `resultChars` on `tool_result`: short, already-redacted previews of the tool call and its result. A backend that never sends them stays valid.
 `1.7.0` adds the optional `commitSha` on `done`: the commit the run produced. A backend that never sends it stays valid.
 `1.6.0` adds the `idle` compact trigger: the backend compacted an idle session before its prompt
 cache expired. A backend that never sends `idle` stays valid.
