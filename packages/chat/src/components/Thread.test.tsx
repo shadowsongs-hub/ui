@@ -4308,6 +4308,140 @@ describe("Thread expandableTools", () => {
   });
 });
 
+describe("Thread groupTools", () => {
+  const GROUP_REPLY: ThreadMessageLike[] = [
+    {
+      role: "assistant",
+      content: [
+        { type: "text", text: "Before the tools." },
+        {
+          type: "tool-call",
+          toolCallId: "g1",
+          toolName: "Read",
+          args: { path: "a.md", input: { file_path: "a.md" } },
+          result: "done",
+        },
+        { type: "tool-call", toolCallId: "g2", toolName: "Grep", args: { input: { pattern: "x" } }, result: "done" },
+        { type: "tool-call", toolCallId: "g3", toolName: "Bash", args: { inputText: "ls" }, result: "ok" },
+        { type: "text", text: "After the tools." },
+      ],
+    },
+  ];
+
+  function SpecialTool() {
+    return <p data-testid="special">Special</p>;
+  }
+
+  const MIXED_REPLY: ThreadMessageLike[] = [
+    {
+      role: "assistant",
+      content: [
+        { type: "tool-call", toolCallId: "m1", toolName: "Read", args: { path: "a.md" }, result: "done" },
+        { type: "tool-call", toolCallId: "m2", toolName: "Special", args: {}, result: "done" },
+        { type: "tool-call", toolCallId: "m3", toolName: "Bash", args: { inputText: "ls" }, result: "done" },
+      ],
+    },
+  ];
+
+  it("TC1: folds adjacent tool calls into a collapsed group with a count-first header", () => {
+    render(<Chat events={[]} groupTools expandableTools initialMessages={GROUP_REPLY} />);
+
+    const group = document.querySelector<HTMLDetailsElement>("details.chat-tool-group")!;
+    expect(group).not.toBeNull();
+    expect(group.open).toBe(false);
+    expect(group.dataset.status).toBe("done");
+    expect(group.querySelector("summary")!.textContent).toBe("3 steps · 1 read, 1 search, 1 command");
+
+    expect(screen.getByText("Before the tools.").closest(".chat-tool-group")).toBeNull();
+    expect(screen.getByText("After the tools.").closest(".chat-tool-group")).toBeNull();
+
+    fireEvent.click(group.querySelector("summary")!);
+    expect(group.open).toBe(true);
+    expect(group.querySelectorAll("details.chat-tool-row")).toHaveLength(3);
+  });
+
+  it("TC2: keeps a by-name tool outside the groups in the default and labelled layouts", () => {
+    const { unmount } = render(
+      <Chat events={[]} groupTools toolsByName={{ Special: SpecialTool }} initialMessages={MIXED_REPLY} />,
+    );
+
+    let groups = [...document.querySelectorAll<HTMLDetailsElement>("details.chat-tool-group")];
+    expect(groups).toHaveLength(2);
+    expect(groups[0]!.querySelector("summary")!.textContent).toBe("1 step · 1 read");
+    expect(groups[1]!.querySelector("summary")!.textContent).toBe("1 step · 1 command");
+    const special = screen.getByTestId("special");
+    expect(special.closest(".chat-tool-group")).toBeNull();
+    expect(
+      [...document.querySelectorAll(".chat-tool-group, [data-testid=special]")].map((element) =>
+        element.getAttribute("data-testid") ?? "group",
+      ),
+    ).toEqual(["group", "special", "group"]);
+    unmount();
+
+    render(
+      <Chat
+        events={[]}
+        groupTools
+        speakers={{ user: "You", assistant: "Agent" }}
+        toolsByName={{ Special: SpecialTool }}
+        toolsInCard={["Special"]}
+        initialMessages={MIXED_REPLY}
+      />,
+    );
+    groups = [...document.querySelectorAll<HTMLDetailsElement>("details.chat-tool-group")];
+    expect(groups).toHaveLength(2);
+    const labelledSpecial = screen.getByTestId("special");
+    expect(labelledSpecial.closest(".chat-tool-group")).toBeNull();
+    expect(labelledSpecial.closest(".chat-message-card")).not.toBeNull();
+    expect(groups.every((group) => group.closest(".chat-message-card") !== null)).toBe(true);
+  });
+
+  it("TC3: leaves the reply to today's tool lines with the flag off", () => {
+    render(<Chat events={[]} initialMessages={GROUP_REPLY} />);
+
+    expect(document.querySelector(".chat-tool-group")).toBeNull();
+    const lines = [...document.querySelectorAll("p.chat-tool")];
+    expect(lines).toHaveLength(3);
+    expect(lines.some((line) => line.textContent?.includes("Read · a.md"))).toBe(true);
+  });
+
+  it("TC4: keeps the open group mounted and open while the turn streams", async () => {
+    const reply = steppedFetch();
+    render(<ChatWithFetch fetch={reply.fetch} groupTools expandableTools />);
+
+    send();
+    reply.push({ type: "tool", id: "t1", name: "Read", input: { file_path: "/a/a.swift" } });
+    await waitFor(() => {
+      const group = document.querySelector("details.chat-tool-group");
+      expect(group?.querySelector("summary")?.textContent).toBe("1 step · 1 running");
+      expect(group?.getAttribute("data-status")).toBe("running");
+    });
+    const group = document.querySelector<HTMLDetailsElement>("details.chat-tool-group")!;
+    fireEvent.click(group.querySelector("summary")!);
+    expect(group.open).toBe(true);
+
+    reply.push(
+      { type: "tool", id: "t2", name: "Bash", input: { command: "ls" } },
+      { type: "tool_result", id: "t1", isError: false },
+    );
+    await waitFor(() => {
+      expect(document.querySelector("details.chat-tool-group")?.querySelector("summary")?.textContent).toBe(
+        "2 steps · 1 done, 1 running",
+      );
+    });
+    expect(document.querySelector("details.chat-tool-group")).toBe(group);
+    expect(group.open).toBe(true);
+
+    reply.push({ type: "tool_result", id: "t2", isError: false }, DONE);
+    reply.end();
+    await waitFor(() => {
+      expect(group.querySelector("summary")?.textContent).toBe("2 steps · 1 read, 1 command");
+    });
+    expect(document.querySelector("details.chat-tool-group")).toBe(group);
+    expect(group.open).toBe(true);
+  });
+});
+
 describe("Thread copyAndHighlight", () => {
   describe("off path pin (D13)", () => {
     // The class string of today's code block wrapper. A change here changes every app's DOM.

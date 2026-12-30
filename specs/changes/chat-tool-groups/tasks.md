@@ -33,7 +33,7 @@ The `testing` context has the full rules. It wins over any other test instructio
 <!-- opsx:phase-summary:1:end -->
 
 
-- [ ] 1.1 In `packages/chat/src/lib/tool-detail.ts`: extend `PREVIEW_KEYS` with `CommandLine`, `AbsolutePath`,
+- [x] 1.1 In `packages/chat/src/lib/tool-detail.ts`: extend `PREVIEW_KEYS` with `CommandLine`, `AbsolutePath`,
       `TargetFile` and `Path` in the D6 order; fold whitespace for `CommandLine`; show a path-valued key (and the
       `args.path` fallback) as its basename; add `range: string | null` to `ToolDetail` from integer `StartLine` /
       `EndLine` (`L1–172`, `L5`, or null). Export the input parser so `tool-groups.ts` can share it (design Reuse).
@@ -42,7 +42,7 @@ The `testing` context has the full rules. It wins over any other test instructio
   - **Expected Output**: All tool-detail cases pass, including the updated basename and range cases from 1.2
   - **Validation**: Zero failed tests; pnpm typecheck exits 0
 <!-- opsx:tdd:1.1:end -->
-- [ ] 1.2 In `packages/chat/src/lib/tool-detail.test.ts`: update the path-preview expectations to basenames and add the
+- [x] 1.2 In `packages/chat/src/lib/tool-detail.test.ts`: update the path-preview expectations to basenames and add the
       `range` field to the `toEqual` cases; add one case for agy input (`CommandLine`, `AbsolutePath` + `StartLine` /
       `EndLine`, `TargetFile`) (D6).
 <!-- opsx:tdd:1.2:begin -->
@@ -55,7 +55,7 @@ The `testing` context has the full rules. It wins over any other test instructio
     - TC3: toolDetail({ input: { AbsolutePath: '/r/App/Coding/ModelEffortSheet.swift', StartLine: 1, EndLine: 172 } }) → preview 'ModelEffortSheet.swift', range 'L1–172'; with only StartLine: 5 → range 'L5'; with EndLine only or non-integer lines → range null
     - TC4: toolDetail({ input: { TargetFile: 'C:\\src\\b.ts' } }) → preview 'b.ts'; { Path: 'src/dir/' } → preview 'dir'
 <!-- opsx:tdd:1.2:end -->
-- [ ] 1.3 In `packages/chat/src/components/ToolRow.tsx`: draw the range chip after the preview when `detail.range` is not
+- [x] 1.3 In `packages/chat/src/components/ToolRow.tsx`: draw the range chip after the preview when `detail.range` is not
       null (D6 styling, one more `auto` grid column), and export `StatusIcon` (D4).
 
 ## 2. Group summary
@@ -68,7 +68,7 @@ The `testing` context has the full rules. It wins over any other test instructio
 <!-- opsx:phase-summary:2:end -->
 
 
-- [ ] 2.1 Add `packages/chat/src/lib/tool-groups.ts` with `toolVerb(name)`, `summarizeToolGroup(calls)` and
+- [x] 2.1 Add `packages/chat/src/lib/tool-groups.ts` with `toolVerb(name)`, `summarizeToolGroup(calls)` and
       `formatToolGroupSummary(summary)` per D4 (status rule, known-path dedup for read and edit, fixed verb order,
       plurals, running form with failed count).
 <!-- opsx:tdd:2.1:begin -->
@@ -76,7 +76,7 @@ The `testing` context has the full rules. It wins over any other test instructio
   - **Expected Output**: All tool-groups cases from 2.2 pass
   - **Validation**: Zero failed tests; pnpm lint and pnpm typecheck exit 0
 <!-- opsx:tdd:2.1:end -->
-- [ ] 2.2 Add `packages/chat/src/lib/tool-groups.test.ts` with the D4 cases (TCs in this task's phase).
+- [x] 2.2 Add `packages/chat/src/lib/tool-groups.test.ts` with the D4 cases (TCs in this task's phase).
 <!-- opsx:tdd:2.2:begin -->
   - **Input**: pnpm -C packages/chat exec vitest run src/lib/tool-groups.test.ts
   - **Expected Output**: Cases fail before 2.1 exists and pass after it
@@ -100,13 +100,13 @@ The `testing` context has the full rules. It wins over any other test instructio
 <!-- opsx:phase-summary:3:end -->
 
 
-- [ ] 3.1 Add `packages/chat/src/components/ToolGroup.tsx`: an uncontrolled `<details class="chat-tool-group">`, closed by
+- [x] 3.1 Add `packages/chat/src/components/ToolGroup.tsx`: an uncontrolled `<details class="chat-tool-group">`, closed by
       default, whose summary shows `StatusIcon`, the `formatToolGroupSummary` text (count part muted, one truncating
       line) and a rotating chevron; it reads its calls by `indices` from `message.content`; `data-status` is running,
       done or failed; rows inside draw flat (D3, D4, D7, Visual Delta).
-- [ ] 3.2 In `packages/chat/src/components/Thread.tsx`: add the `groupTools` prop (default `false`, JSDoc beside
+- [x] 3.2 In `packages/chat/src/components/Thread.tsx`: add the `groupTools` prop (default `false`, JSDoc beside
       `expandableTools`, the Thread doc comment line), carry it in `ThreadSlots` and the `slots` memo (D1).
-- [ ] 3.3 In `Thread.tsx`: with `groupTools` on, render the default-layout parts pass and the labelled inside-card pass
+- [x] 3.3 In `Thread.tsx`: with `groupTools` on, render the default-layout parts pass and the labelled inside-card pass
       through `MessagePrimitive.GroupedParts` with a memoised `groupBy` and the D2 render dispatch
       (`indicator="never"`); leave the below-card pass and the flag-off path on `MessagePrimitive.Parts` (D2, R2, R4).
 <!-- opsx:tdd:3.3:begin -->
@@ -115,7 +115,7 @@ The `testing` context has the full rules. It wins over any other test instructio
   - **Validation**: Zero failed tests; pnpm typecheck exits 0
   - **Note**: R1: if the open-state case shows a remount, key the group by its first part's toolCallId (design R1).
 <!-- opsx:tdd:3.3:end -->
-- [ ] 3.4 In `packages/chat/src/components/Thread.test.tsx`: add `describe("Thread groupTools")` with the cases in this
+- [x] 3.4 In `packages/chat/src/components/Thread.test.tsx`: add `describe("Thread groupTools")` with the cases in this
       phase's TCs.
 <!-- opsx:tdd:3.4:begin -->
   - **Input**: pnpm -C packages/chat exec vitest run src/components/Thread.test.tsx -t groupTools
@@ -127,7 +127,7 @@ The `testing` context has the full rules. It wins over any other test instructio
     - TC3: groupTools off (default) with the same reply → no .chat-tool-group, today's tool lines (covered for row shape by the existing `Thread expandableTools` cases)
     - TC4: streamed run (steppedFetch): first tool part arrives without result → group header reads '1 step · 1 running' with data-status 'running'; user opens the group; a second tool part and the first result arrive → the same group element is still open and reads '2 steps · 1 done, 1 running'; when the run finishes the header shows the verb form and stays open
 <!-- opsx:tdd:3.4:end -->
-- [ ] 3.5 In `packages/chat/src/components/Thread.layout.browser.test.tsx`: add one case beside
+- [x] 3.5 In `packages/chat/src/components/Thread.layout.browser.test.tsx`: add one case beside
       `Thread expandableTools row layout` for the group header and a ranged row in a 390px thread.
 <!-- opsx:tdd:3.5:begin -->
   - **Input**: pnpm -C packages/chat exec vitest run src/components/Thread.layout.browser.test.tsx
@@ -147,7 +147,7 @@ The `testing` context has the full rules. It wins over any other test instructio
 <!-- opsx:phase-summary:4:end -->
 
 
-- [ ] 4.1 In `packages/chat/README.md`: add a `groupTools` row to the options table and a bullet beside
+- [x] 4.1 In `packages/chat/README.md`: add a `groupTools` row to the options table and a bullet beside
       `expandableTools` (collapsed default, by-name tools outside, header text and verb classes, English-only text per
       D5); update the `expandableTools` bullet for the new preview keys, basename and range chip.
 <!-- opsx:tdd:4.1:begin -->
@@ -155,7 +155,7 @@ The `testing` context has the full rules. It wins over any other test instructio
   - **Expected Output**: README checks pass with the new `groupTools` prop listed
   - **Validation**: Zero failed tests
 <!-- opsx:tdd:4.1:end -->
-- [ ] 4.2 In `playground/src/App.tsx` and `playground/src/scripted-chat.ts`: add a `Group tools` toggle next to
+- [x] 4.2 In `playground/src/App.tsx` and `playground/src/scripted-chat.ts`: add a `Group tools` toggle next to
       `Expandable tools`, passed as `groupTools` in both thread demos, and a seeded reply with a finished run
       (3 reads with agy `AbsolutePath` + `StartLine`/`EndLine`, one `mcp_x_batch_search`), a text part, a by-name or
       text break, and a running run (4 done, 1 running `run_command` with `CommandLine`).

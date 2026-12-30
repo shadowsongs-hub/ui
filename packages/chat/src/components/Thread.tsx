@@ -27,6 +27,8 @@ import {
   ThreadPrimitive,
   useAui,
   useAuiState,
+  type GroupByContext,
+  type PartState,
   type ThreadMessage,
   type ToolCallMessagePartComponent,
   type ToolCallMessagePartProps,
@@ -87,6 +89,7 @@ import {
   useCopied,
 } from "./CodeBlock.tsx";
 import { ToolItemsPanel, type ToolItemsPanelConfig } from "./ToolItemsPanel.tsx";
+import { ToolGroup } from "./ToolGroup.tsx";
 import {
   TOOL_ROW_DEFAULT_LABELS,
   ToolRow,
@@ -256,6 +259,8 @@ interface ThreadSlots {
   readonly copyAndHighlight?: boolean;
   /** Set from the `expandableTools` prop. Off, every tool line is today's line. */
   readonly expandableTools?: boolean;
+  /** Set from the `groupTools` prop. Off, the parts pass draws as it always did. */
+  readonly groupTools?: boolean;
 }
 
 const ThreadSlotsContext = createContext<ThreadSlots>({});
@@ -271,6 +276,23 @@ const ToolsByNameContext = createContext<ToolsByName | undefined>(undefined);
 
 /** The `toolsInCard` names, as a set, from the `toolsInCard` prop. Absent, no tool moves into the card. */
 const ToolsInCardContext = createContext<ReadonlySet<string> | undefined>(undefined);
+
+/**
+ * The `GroupedParts` `groupBy`: adjacent tool calls that have no by-name component group under
+ * `group-tools`. A by-name tool, text or data part stays ungrouped and breaks the run. Built in a
+ * memo on `toolsByName`, so the grouped tree's memo holds across renders.
+ */
+function useToolGroupBy(toolsByName: ToolsByName | undefined) {
+  return useMemo(
+    (): ((part: PartState, context: GroupByContext) => readonly ["group-tools"] | readonly []) =>
+      (part) =>
+        part.type === "tool-call" &&
+        (toolsByName === undefined || toolsByName[part.toolName] === undefined)
+          ? ["group-tools"]
+          : [],
+    [toolsByName],
+  );
+}
 
 /** The speaker names of the labelled layout, from the `speakers` prop. Absent, the default layout. */
 export interface ThreadSpeakers {
@@ -2050,7 +2072,7 @@ function LabelledAssistantMessage({
   readonly toolsByName: ToolsByName | undefined;
 }) {
   const toolsInCard = useContext(ToolsInCardContext);
-  const { AssistantMessageHeader, AssistantMessageFooter, copyAndHighlight } = useThreadSlots();
+  const { AssistantMessageHeader, AssistantMessageFooter, copyAndHighlight, groupTools } = useThreadSlots();
   const running = useAuiState((state) => state.message.status?.type === "running");
   const markerOnly = useMarkerOnly();
   const compacted = useCompacted();
@@ -2079,6 +2101,7 @@ function LabelledAssistantMessage({
           ),
     [toolsByName, toolsInCard],
   );
+  const groupBy = useToolGroupBy(toolsByName);
   const cardClassName = `${LABELLED_CARD_CLASS_NAME}${running ? " border-primary/40" : ""}`;
   const body = (
     <>
@@ -2086,9 +2109,28 @@ function LabelledAssistantMessage({
       {markerOnly ? null : (
         <div className={cardClassName}>
           <LabelledAssistantHeader speaker={speaker} />
-          <MessagePrimitive.Parts
-            components={{ Text: AssistantText, tools: { by_name: cardTools, Fallback: ToolLine } }}
-          />
+          {groupTools === true ? (
+            <MessagePrimitive.GroupedParts groupBy={groupBy} indicator="never">
+              {({ part, children }) => {
+                switch (part.type) {
+                  case "group-tools":
+                    return <ToolGroup indices={part.indices}>{children}</ToolGroup>;
+                  case "text":
+                    return <AssistantText />;
+                  case "tool-call": {
+                    const Tool = cardTools[part.toolName];
+                    return Tool === undefined ? <ToolLine {...part} /> : <Tool {...part} />;
+                  }
+                  default:
+                    return null;
+                }
+              }}
+            </MessagePrimitive.GroupedParts>
+          ) : (
+            <MessagePrimitive.Parts
+              components={{ Text: AssistantText, tools: { by_name: cardTools, Fallback: ToolLine } }}
+            />
+          )}
           {running ? <StillWriting /> : null}
         </div>
       )}
@@ -2171,7 +2213,7 @@ function UserMessage() {
 }
 
 function AssistantMessage() {
-  const { AssistantMessageHeader, AssistantMessageFooter, copyAndHighlight } = useThreadSlots();
+  const { AssistantMessageHeader, AssistantMessageFooter, copyAndHighlight, groupTools } = useThreadSlots();
   // The row shows from the send until a part other than a compact marker arrives.
   const waiting = useAuiState(
     (state) =>
@@ -2181,6 +2223,7 @@ function AssistantMessage() {
   const compacted = useCompacted();
   const toolsByName = useContext(ToolsByNameContext);
   const speakers = useContext(SpeakersContext);
+  const groupBy = useToolGroupBy(toolsByName);
   if (speakers !== undefined) {
     return <LabelledAssistantMessage speaker={speakers.assistant} toolsByName={toolsByName} />;
   }
@@ -2191,9 +2234,30 @@ function AssistantMessage() {
     >
       {AssistantMessageHeader && !markerOnly ? <MessageSlot slot={AssistantMessageHeader} /> : null}
       {waiting ? <Thinking /> : null}
-      <MessagePrimitive.Parts
-        components={{ Text: AssistantText, tools, data: COMPACT_DATA_COMPONENTS }}
-      />
+      {groupTools === true ? (
+        <MessagePrimitive.GroupedParts groupBy={groupBy} indicator="never">
+          {({ part, children }) => {
+            switch (part.type) {
+              case "group-tools":
+                return <ToolGroup indices={part.indices}>{children}</ToolGroup>;
+              case "text":
+                return <AssistantText />;
+              case "tool-call": {
+                const Tool = toolsByName?.[part.toolName];
+                return Tool === undefined ? <ToolLine {...part} /> : <Tool {...part} />;
+              }
+              case "data":
+                return part.name === COMPACT_PART_NAME ? <CompactMarker data={part.data} /> : null;
+              default:
+                return null;
+            }
+          }}
+        </MessagePrimitive.GroupedParts>
+      ) : (
+        <MessagePrimitive.Parts
+          components={{ Text: AssistantText, tools, data: COMPACT_DATA_COMPONENTS }}
+        />
+      )}
       {markerOnly ? null : <MessageTimeLine />}
       {copyAndHighlight === true && !markerOnly ? <ReplyCopy /> : null}
       {AssistantMessageFooter && !markerOnly ? <MessageSlot slot={AssistantMessageFooter} /> : null}
@@ -2809,6 +2873,8 @@ const DEFAULT_CONTENT_MEASURE_PX = 780;
  * in `markdownComponents` replaces the highlighted block.
  * `expandableTools` draws a tool call that has input or output as an expandable row, with its
  * command or args and output in a panel. Off by default, and a call with neither stays one line.
+ * `groupTools` folds adjacent ordinary tool calls into one collapsed group with a count-first
+ * header. The open state stays while the turn streams, and by-name tools stay outside. Off by default.
  * `integratedComposer` draws the composer as one box: the textarea on top, then one bar with attach
  * and the picker on the left and the send-key hint and Send on the right. On, Cmd+Enter and
  * Ctrl+Enter also send, and `labels.sendKey` sets the hint. Off by default.
@@ -2855,6 +2921,7 @@ export function Thread({
   attachments = false,
   copyAndHighlight = false,
   expandableTools = false,
+  groupTools = false,
   integratedComposer = false,
   contentMeasure = false,
   userEventRow,
@@ -2953,6 +3020,11 @@ export function Thread({
    */
   readonly expandableTools?: boolean;
   /**
+   * Folds adjacent ordinary tool calls into one collapsed group card, with a count-first header.
+   * The user's open state stays while the turn streams, and by-name tools stay outside. Off by default.
+   */
+  readonly groupTools?: boolean;
+  /**
    * Draws the composer as one box: the textarea on top, and one bar below with attach and the
    * picker on the left and the send-key hint and Send on the right. On, Cmd+Enter and Ctrl+Enter
    * also send. Off by default, and today's layout and keys stay.
@@ -2999,6 +3071,7 @@ export function Thread({
       markdownClassName,
       copyAndHighlight,
       expandableTools,
+      groupTools,
     }),
     [
       UserMessageHeader,
@@ -3010,6 +3083,7 @@ export function Thread({
       markdownClassName,
       copyAndHighlight,
       expandableTools,
+      groupTools,
     ],
   );
   const inputId = useId();
