@@ -38,7 +38,7 @@ describe("conformance CLI (4.5)", () => {
       const { code, stdout } = await runCli(["--url", stub.url]);
       expect(code).toBe(0);
       const lines = stdout.trimEnd().split("\n");
-      expect(lines[0]).toBe("contract schema version 1.7.0");
+      expect(lines[0]).toBe("contract schema version 1.8.0");
       expect(lines.slice(1)).toHaveLength(CHECK_NAMES.length);
       CHECK_NAMES.forEach((name, i) => {
         expect(lines[i + 1]).toMatch(new RegExp(`^(PASS|SKIP) +${name}( |$)`));

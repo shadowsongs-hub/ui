@@ -29,6 +29,7 @@ export type ChatEvent =
    * `input` is the call's input object, when the producer sends it. A producer sends it
    * only for a tool that feeds a panel, since a write call can carry a whole file. `card` is an
    * app-defined summary card for the call, an object of string values, when the producer sends it.
+   * `inputText` is a short, already-redacted preview of the call's input, when the producer sends it.
    */
   | {
       readonly type: "tool";
@@ -36,10 +37,22 @@ export type ChatEvent =
       readonly name: string;
       readonly path?: string;
       readonly input?: Readonly<Record<string, unknown>>;
+      readonly inputText?: string;
       readonly card?: Readonly<Record<string, string>>;
     }
-  /** A tool call finished. `isError` is true when the tool reported a failure. */
-  | { readonly type: "tool_result"; readonly id: string; readonly isError: boolean }
+  /**
+   * A tool call finished. `isError` is true when the tool reported a failure.
+   * `inputText` and `resultText` are short, already-redacted previews of the call's input and
+   * the result; `resultChars` is the full result length in characters. Each is optional.
+   */
+  | {
+      readonly type: "tool_result";
+      readonly id: string;
+      readonly isError: boolean;
+      readonly inputText?: string;
+      readonly resultText?: string;
+      readonly resultChars?: number;
+    }
   /** The run finished with a result. Always the last event of a successful run. */
   | {
       readonly type: "done";

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Chat turn contract",
-    "version": "1.7.0",
+    "version": "1.8.0",
     "description": "The chat turn contract. A backend serves these routes under a base URL it chooses. Every route takes and returns JSON, except that sendTurn may also take multipart/form-data, and the stream route, which returns application/x-ndjson with one ChatEvent per line.\n\nTiming rule (1 s rule): every route except the stream answers its whole response within 1 s (1000 ms) of the request. The stream route sends its status and headers within 1 s (1000 ms). Slow work reports through the stream and the turn state, never through a slow response.\n\nVersioning: a breaking change bumps the major version. Adding an optional field or a new error code is a minor change.\n\nScripted scenarios: the message texts conformance:<scenario> are served only in a backend's conformance mode, which must be off in production. See contract/README.md."
   },
   "paths": {
@@ -469,6 +469,7 @@
           "name": { "type": "string" },
           "path": { "type": "string" },
           "input": { "type": "object" },
+          "inputText": { "type": "string", "description": "A short, already-redacted preview of the call's input. Optional." },
           "card": {
             "type": "object",
             "additionalProperties": { "type": "string" },
@@ -483,7 +484,10 @@
         "properties": {
           "type": { "const": "tool_result" },
           "id": { "type": "string" },
-          "isError": { "type": "boolean" }
+          "isError": { "type": "boolean" },
+          "inputText": { "type": "string", "description": "A short, already-redacted preview of the call's input. Optional." },
+          "resultText": { "type": "string", "description": "A short, already-redacted preview of the tool result. Optional." },
+          "resultChars": { "type": "integer", "description": "The full result length in characters. Optional." }
         },
         "additionalProperties": false
       },
