@@ -278,16 +278,18 @@ const ToolsByNameContext = createContext<ToolsByName | undefined>(undefined);
 const ToolsInCardContext = createContext<ReadonlySet<string> | undefined>(undefined);
 
 /**
- * The `GroupedParts` `groupBy`: adjacent tool calls that have no by-name component group under
- * `group-tools`. A by-name tool, text or data part stays ungrouped and breaks the run. Built in a
- * memo on `toolsByName`, so the grouped tree's memo holds across renders.
+ * The `GroupedParts` `groupBy`: adjacent tool calls that have no by-name component and no
+ * registered tool UI group under `group-tools`. A by-name tool, a tool with a registered UI, text
+ * or data part stays ungrouped and breaks the run. Built in a memo on `toolsByName`, so the
+ * grouped tree's memo holds across renders.
  */
 function useToolGroupBy(toolsByName: ToolsByName | undefined) {
   return useMemo(
     (): ((part: PartState, context: GroupByContext) => readonly ["group-tools"] | readonly []) =>
-      (part) =>
+      (part, context) =>
         part.type === "tool-call" &&
-        (toolsByName === undefined || toolsByName[part.toolName] === undefined)
+        (toolsByName === undefined || toolsByName[part.toolName] === undefined) &&
+        context.toolUIs?.[part.toolName]?.[0] === undefined
           ? ["group-tools"]
           : [],
     [toolsByName],
@@ -2118,6 +2120,7 @@ function LabelledAssistantMessage({
                   case "text":
                     return <AssistantText />;
                   case "tool-call": {
+                    if (part.toolUI !== null) return part.toolUI;
                     const Tool = cardTools[part.toolName];
                     return Tool === undefined ? <ToolLine {...part} /> : <Tool {...part} />;
                   }
@@ -2243,6 +2246,7 @@ function AssistantMessage() {
               case "text":
                 return <AssistantText />;
               case "tool-call": {
+                if (part.toolUI !== null) return part.toolUI;
                 const Tool = toolsByName?.[part.toolName];
                 return Tool === undefined ? <ToolLine {...part} /> : <Tool {...part} />;
               }

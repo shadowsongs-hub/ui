@@ -9,6 +9,7 @@ import {
 import {
   AssistantRuntimeProvider,
   ComposerPrimitive,
+  makeAssistantToolUI,
   useAui,
   useLocalRuntime,
   type ThreadMessageLike,
@@ -71,6 +72,8 @@ type ChatProps = {
   readonly hang?: boolean;
   /** When true the runtime gets the image attachment adapter. */
   readonly withAttachmentAdapter?: boolean;
+  /** Tool-UI registrations mounted inside the runtime provider. */
+  readonly toolUIs?: ReactNode;
 } & ComponentProps<typeof Thread>;
 
 /** A chat with the scripted events. The other props go to the Thread. */
@@ -79,6 +82,7 @@ function Chat({
   initialMessages,
   hang = false,
   withAttachmentAdapter = false,
+  toolUIs,
   ...thread
 }: ChatProps) {
   const adapter = createChatAdapter({
@@ -95,6 +99,7 @@ function Chat({
   });
   return (
     <AssistantRuntimeProvider runtime={runtime}>
+      {toolUIs}
       <Thread {...thread} />
     </AssistantRuntimeProvider>
   );
@@ -4343,6 +4348,22 @@ describe("Thread groupTools", () => {
     },
   ];
 
+  const RegisteredTool = makeAssistantToolUI({
+    toolName: "Registered",
+    render: () => <p data-testid="registered">Registered</p>,
+  });
+
+  const REGISTERED_REPLY: ThreadMessageLike[] = [
+    {
+      role: "assistant",
+      content: [
+        { type: "tool-call", toolCallId: "r1", toolName: "Read", args: { path: "a.md" }, result: "done" },
+        { type: "tool-call", toolCallId: "r2", toolName: "Registered", args: {}, result: "done" },
+        { type: "tool-call", toolCallId: "r3", toolName: "Bash", args: { inputText: "ls" }, result: "done" },
+      ],
+    },
+  ];
+
   it("TC1: folds adjacent tool calls into a collapsed group with a count-first header", () => {
     render(<Chat events={[]} groupTools expandableTools initialMessages={GROUP_REPLY} />);
 
@@ -4393,6 +4414,41 @@ describe("Thread groupTools", () => {
     const labelledSpecial = screen.getByTestId("special");
     expect(labelledSpecial.closest(".chat-tool-group")).toBeNull();
     expect(labelledSpecial.closest(".chat-message-card")).not.toBeNull();
+    expect(groups.every((group) => group.closest(".chat-message-card") !== null)).toBe(true);
+  });
+
+  it("keeps a registered tool UI outside the groups in the default and labelled layouts", () => {
+    const { unmount } = render(
+      <Chat events={[]} groupTools toolUIs={<RegisteredTool />} initialMessages={REGISTERED_REPLY} />,
+    );
+
+    let groups = [...document.querySelectorAll<HTMLDetailsElement>("details.chat-tool-group")];
+    expect(groups).toHaveLength(2);
+    expect(groups[0]!.querySelector("summary")!.textContent).toBe("1 step · 1 read");
+    expect(groups[1]!.querySelector("summary")!.textContent).toBe("1 step · 1 command");
+    const registered = screen.getByTestId("registered");
+    expect(registered.closest(".chat-tool-group")).toBeNull();
+    expect(
+      [...document.querySelectorAll(".chat-tool-group, [data-testid=registered]")].map((element) =>
+        element.getAttribute("data-testid") ?? "group",
+      ),
+    ).toEqual(["group", "registered", "group"]);
+    unmount();
+
+    render(
+      <Chat
+        events={[]}
+        groupTools
+        toolUIs={<RegisteredTool />}
+        speakers={{ user: "You", assistant: "Agent" }}
+        initialMessages={REGISTERED_REPLY}
+      />,
+    );
+    groups = [...document.querySelectorAll<HTMLDetailsElement>("details.chat-tool-group")];
+    expect(groups).toHaveLength(2);
+    const labelledRegistered = screen.getAllByTestId("registered");
+    expect(labelledRegistered.some((element) => element.closest(".chat-message-card") !== null)).toBe(true);
+    expect(labelledRegistered.every((element) => element.closest(".chat-tool-group") === null)).toBe(true);
     expect(groups.every((group) => group.closest(".chat-message-card") !== null)).toBe(true);
   });
 
