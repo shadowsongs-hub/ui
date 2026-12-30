@@ -890,6 +890,29 @@ describe("Thread toolsInCard", () => {
     },
   );
 
+  it("draws nothing below the card for a tool name that is an Object.prototype member", () => {
+    function OtherTool() {
+      return <p data-testid="other-tool">Other</p>;
+    }
+    render(
+      <Chat
+        events={[]}
+        speakers={{ user: "You", assistant: "Agent" }}
+        toolsByName={{ Other: OtherTool }}
+        initialMessages={[
+          {
+            role: "assistant",
+            content: [
+              { type: "tool-call", toolCallId: "p1", toolName: "toString", args: {}, result: "done" },
+            ],
+          },
+        ]}
+      />,
+    );
+
+    expect(document.body.textContent).not.toContain("[object Undefined]");
+  });
+
   it.each([
     { layout: "labelled", speakers: { user: "you", assistant: "agent" }, inCard: true },
     { layout: "plain", speakers: undefined, inCard: false },

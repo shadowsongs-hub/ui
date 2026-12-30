@@ -413,7 +413,10 @@ function BelowCardTool(props: ToolCallMessagePartProps) {
   const toolsByName = useContext(ToolsByNameContext);
   const toolsInCard = useContext(ToolsInCardContext);
   const registered = useAuiState((state) => state.tools.toolUIs[props.toolName]?.[0] !== undefined);
-  const Tool = toolsByName?.[props.toolName];
+  const Tool =
+    toolsByName !== undefined && Object.hasOwn(toolsByName, props.toolName)
+      ? toolsByName[props.toolName]
+      : undefined;
   if (Tool === undefined || toolsInCard?.has(props.toolName) === true || registered) return null;
   return <Tool {...props} />;
 }
