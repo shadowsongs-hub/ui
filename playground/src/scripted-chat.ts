@@ -292,3 +292,82 @@ export function expandableRowMessages(): ThreadMessageLike[] {
     },
   ];
 }
+
+/**
+ * The seeded reply for the Group tools toggle: a finished run (three agy reads with a path and a
+ * line range, one search), a text break, and a running run (four done calls and a running
+ * `run_command` with a `CommandLine`).
+ */
+export function groupToolsMessages(): ThreadMessageLike[] {
+  return [
+    {
+      role: "assistant",
+      content: [
+        { type: "text", text: "Here is the check, step by step." },
+        {
+          type: "tool-call",
+          toolCallId: "gt1",
+          toolName: "read_file",
+          args: { input: { AbsolutePath: "/r/App/Coding/ModelEffortSheet.swift", StartLine: 1, EndLine: 172 } },
+          result: "done",
+        },
+        {
+          type: "tool-call",
+          toolCallId: "gt2",
+          toolName: "read_file",
+          args: { input: { AbsolutePath: "/r/App/Coding/ConversationView.swift", StartLine: 12, EndLine: 88 } },
+          result: "done",
+        },
+        {
+          type: "tool-call",
+          toolCallId: "gt3",
+          toolName: "read_file",
+          args: { input: { AbsolutePath: "/r/App/Coding/ChatComposer.swift", StartLine: 3, EndLine: 41 } },
+          result: "done",
+        },
+        {
+          type: "tool-call",
+          toolCallId: "gt4",
+          toolName: "mcp_x_batch_search",
+          args: { input: { query: "tool group" } },
+          result: "done",
+        },
+        { type: "text", text: "I found the group card and will run the checks." },
+        {
+          type: "tool-call",
+          toolCallId: "gt5",
+          toolName: "read_file",
+          args: { input: { AbsolutePath: "/r/App/Coding/ToolGroupView.swift", StartLine: 1, EndLine: 60 } },
+          result: "done",
+        },
+        {
+          type: "tool-call",
+          toolCallId: "gt6",
+          toolName: "edit_file",
+          args: { input: { TargetFile: "/r/App/Coding/ToolGroupView.swift" } },
+          result: "done",
+        },
+        {
+          type: "tool-call",
+          toolCallId: "gt7",
+          toolName: "grep_search",
+          args: { input: { pattern: "count-first" } },
+          result: "done",
+        },
+        {
+          type: "tool-call",
+          toolCallId: "gt8",
+          toolName: "Bash",
+          args: { inputText: "pnpm -C packages/chat run lint" },
+          result: "ok",
+        },
+        {
+          type: "tool-call",
+          toolCallId: "gt9",
+          toolName: "run_command",
+          args: { input: { CommandLine: "pnpm -C packages/chat run typecheck" } },
+        },
+      ] as ThreadMessageLike["content"],
+    },
+  ];
+}
