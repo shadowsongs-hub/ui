@@ -73,7 +73,8 @@ function useToolDuration(running: boolean): number | undefined {
   return durationMs;
 }
 
-function StatusIcon({ status }: { readonly status: ToolRowStatus }) {
+/** The status mark of a tool row and a tool group header: pulsing dot, check or X. */
+export function StatusIcon({ status }: { readonly status: ToolRowStatus }) {
   if (status === "running") {
     return (
       <span className="flex size-3.5 shrink-0 items-center justify-center" aria-hidden>
@@ -154,11 +155,22 @@ export function ToolRow({
       className={`chat-tool chat-tool-row group my-1.5 min-w-0 overflow-hidden rounded-lg border bg-card text-xs ${status === "failed" ? FAILED_BORDER_CLASS_NAME : ""}`}
       data-status={status}
     >
-      <summary className="grid min-h-8 min-w-0 cursor-pointer list-none grid-cols-[auto_auto_auto_minmax(0,1fr)_auto] items-center gap-2 px-2.5 py-1 font-mono hover:bg-[color-mix(in_srgb,var(--foreground)_4%,transparent)] [&::-webkit-details-marker]:hidden">
+      <summary
+        className={`grid min-h-8 min-w-0 cursor-pointer list-none items-center gap-2 px-2.5 py-1 font-mono hover:bg-[color-mix(in_srgb,var(--foreground)_4%,transparent)] [&::-webkit-details-marker]:hidden ${
+          detail.range === null
+            ? "grid-cols-[auto_auto_auto_minmax(0,1fr)_auto]"
+            : "grid-cols-[auto_auto_auto_minmax(0,1fr)_auto_auto]"
+        }`}
+      >
         <ChevronRight className="size-3.5 shrink-0 text-muted-foreground motion-safe:transition-transform group-open:rotate-90" aria-hidden />
         <StatusIcon status={status} />
         <span className="shrink-0 text-[11.5px] font-semibold text-foreground">{toolName}</span>
         <span className="min-w-0 truncate text-[11.5px] text-muted-foreground">{detail.preview}</span>
+        {detail.range === null ? null : (
+          <span className="shrink-0 rounded border bg-muted px-[5px] text-[10.5px] text-muted-foreground">
+            {detail.range}
+          </span>
+        )}
         {meta === null ? null : (
           <span className="ml-auto shrink-0 text-[10.5px] tabular-nums text-muted-foreground">{meta}</span>
         )}
