@@ -165,8 +165,11 @@ header); a `formatToolGroupSummary` prop (a new public function contract nobody 
   pattern, url, query`. `CommandLine` folds whitespace like a command string.
 - A path-valued key (`file_path`, `AbsolutePath`, `TargetFile`, `path`, `Path`, `notebook_path`, and the `args.path`
   fallback) previews as its basename: the text after the last `/` or `\`, with trailing separators dropped; an input
-  with no separator stays as is. The full path stays in the Args panel. This is what the board's rows show
-  (`ModelEffortSheet.swift`, not the full path) and what the ticket asks ("read rows show basename").
+  with no separator stays as is. This is what the board's rows show (`ModelEffortSheet.swift`, not the full path)
+  and what the ticket asks ("read rows show basename"). A path from the input stays in the Args panel; a separate
+  `args.path` that the preview shortens shows as its own muted monospace line above the Args and Output sections
+  (full path, no heading and no copy button) while the Args text stays exactly the tool's input. `ToolDetail` carries
+  it as `path: string | null`.
 - `ToolDetail` gains `range: string | null`. Integer `StartLine` and `EndLine` → `L<start>–<end>` (en dash);
   `StartLine` alone → `L<start>`; otherwise `null`. Read from the same parsed input object.
 - `ToolRow`'s summary adds a range chip after the preview when `range` is not null: mono, `text-[10.5px]`, `bg-muted`,
@@ -247,7 +250,7 @@ Unit tests by default (operator rule). No integration test.
 - **R2** `GroupedParts` leaf render must stay inside the part scope, or `AssistantText` reads the wrong part → it
   renders each leaf inside `MessagePartChildren` (core `MessageGroupedParts.js`), the same scope `Parts` uses; the text
   case in the Thread test covers it.
-- **R3** Basename preview changes current `expandableTools` rows → the full path stays in Args; README notes it; it is a
-  `feat`, not a breaking API change.
+- **R3** Basename preview changes current `expandableTools` rows → a path from the input stays in Args and a separate
+  `args.path` shows as its own panel line; README notes it; it is a `feat`, not a breaking API change.
 - **R4** `groupBy` built per render defeats the tree memo → build it in `useMemo` on `toolsByName` (D2).
 - **R5** Verb tables drift as harnesses add tools → unknown names count as `other`, which is still count-first.

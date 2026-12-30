@@ -176,6 +176,11 @@ export function ToolRow({
         )}
       </summary>
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] border-t bg-background font-mono">
+        {detail.path === null ? null : (
+          <p className="m-0 px-[11px] py-[9px] text-[11.5px] leading-normal whitespace-pre-wrap text-muted-foreground [overflow-wrap:anywhere]">
+            {detail.path}
+          </p>
+        )}
         {detail.input === null ? null : (
           <ToolSection
             title={detail.inputKind === "args" ? labels.toolArgs : labels.toolCommand}
@@ -183,7 +188,7 @@ export function ToolRow({
             copyLabel={labels.copy}
             copyState={inputCopy}
             preClassName={INPUT_PRE_CLASS_NAME}
-            ruled={false}
+            ruled={detail.path !== null}
           />
         )}
         {detail.output === null ? null : (
@@ -193,7 +198,7 @@ export function ToolRow({
             copyLabel={labels.copyOutput}
             copyState={outputCopy}
             preClassName={status === "failed" ? ERROR_PRE_CLASS_NAME : OUTPUT_PRE_CLASS_NAME}
-            ruled={detail.input !== null}
+            ruled={detail.input !== null || detail.path !== null}
           />
         )}
       </div>

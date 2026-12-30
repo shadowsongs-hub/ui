@@ -8,6 +8,7 @@ describe("toolDetail", () => {
       input: "pnpm -C frontend run lint",
       inputKind: "command",
       preview: "pnpm -C frontend run lint",
+      path: null,
       range: null,
       output: null,
     });
@@ -27,15 +28,19 @@ describe("toolDetail", () => {
     expect(toolDetail({ inputText: '{"n":1}', path: "x.md" }, undefined)?.preview).toBe("x.md");
     expect(toolDetail({ inputText: '{"n":1}' }, undefined)?.preview).toBe('{"n":1}');
     expect(toolDetail({ path: "src/a.md", input: { content: "x" } }, "out")).toEqual({
-      input: '{\n  "content": "x",\n  "path": "src/a.md"\n}',
+      input: '{\n  "content": "x"\n}',
       inputKind: "args",
       preview: "a.md",
+      path: "src/a.md",
       range: null,
       output: "out",
     });
-    expect(toolDetail({ inputText: '{"content":"x"}', path: "src/a.md" }, undefined)?.input).toBe(
-      '{\n  "content": "x",\n  "path": "src/a.md"\n}',
-    );
+    const textInput = toolDetail({ inputText: '{"content":"x"}', path: "src/a.md" }, undefined);
+    expect(textInput?.input).toBe('{\n  "content": "x"\n}');
+    expect(textInput?.path).toBe("src/a.md");
+    const ownPath = toolDetail({ path: "src/a.md", input: { path: null, content: "x" } }, "out");
+    expect(ownPath?.input).toBe('{\n  "path": null,\n  "content": "x"\n}');
+    expect(ownPath?.path).toBe("src/a.md");
   });
 
   it("keeps a cut JSON string as a command with its raw text and no output", () => {
@@ -44,6 +49,7 @@ describe("toolDetail", () => {
       input: '{"a":"b…',
       inputKind: "command",
       preview: '{"a":"b…',
+      path: null,
       range: null,
       output: null,
     });
@@ -69,13 +75,15 @@ describe("toolDetail", () => {
       input: null,
       inputKind: null,
       preview: "a.md",
+      path: null,
       range: null,
       output: "out",
     });
     expect(toolDetail({ path: "src/a.md" }, "out")).toEqual({
-      input: '{\n  "path": "src/a.md"\n}',
-      inputKind: "args",
+      input: null,
+      inputKind: null,
       preview: "a.md",
+      path: "src/a.md",
       range: null,
       output: "out",
     });

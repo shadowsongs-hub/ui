@@ -9,6 +9,11 @@ export interface ToolDetail {
   readonly inputKind: "command" | "args" | null;
   /** The one-line summary of the row. Whitespace is folded, and CSS truncates it. */
   readonly preview: string;
+  /**
+   * The full `args.path` when the preview is the basename of a separate `args.path` that differs
+   * from it, or null. Never folded into `input`, which stays what the tool received.
+   */
+  readonly path: string | null;
   /** The line range of a file read: `L<start>–<end>`, `L<start>`, or null. */
   readonly range: string | null;
   /** The output, or null. `"done"` is the placeholder for "no text", so it is not output. */
@@ -149,13 +154,12 @@ export function toolDetail(args: Readonly<Record<string, unknown>>, result: unkn
   }
   const output = typeof result === "string" && result !== "" && result !== "done" ? result : null;
   if (input === null && output === null) return null;
-  if (fromArgsPath && argsPath !== null && preview !== argsPath) {
-    inputObject = { ...(inputObject ?? {}), path: argsPath };
-    input = JSON.stringify(inputObject, null, 2);
-    inputKind = "args";
-  }
+  const path =
+    fromArgsPath && argsPath !== null && preview === basename(argsPath) && preview !== argsPath
+      ? argsPath
+      : null;
   const range = argsRange(inputObject);
-  return { input, inputKind, preview, range, output };
+  return { input, inputKind, preview, path, range, output };
 }
 
 /**

@@ -4247,7 +4247,7 @@ describe("Thread expandableTools", () => {
   }
 
   it("draws a command row with a summary and, once opened, its command and output", () => {
-    render(replyWith(BASH_PART));
+    const { unmount } = render(replyWith(BASH_PART));
     const row = document.querySelector<HTMLDetailsElement>("details.chat-tool[data-status=done]");
     expect(row).not.toBeNull();
     expect(row!.querySelector("summary")!.textContent).toContain("Bash");
@@ -4257,6 +4257,22 @@ describe("Thread expandableTools", () => {
     expect(row!.textContent).toContain("Command");
     expect(row!.textContent).toContain("Output");
     expect(row!.querySelector("pre[aria-label='Output']")!.textContent).toBe("ok");
+    unmount();
+
+    render(
+      replyWith({
+        type: "tool-call",
+        toolCallId: "t2",
+        toolName: "Read",
+        args: { path: "src/lib/a.md", input: { path: null, content: "x" } },
+        result: "ok",
+      }),
+    );
+    const readRow = document.querySelector<HTMLDetailsElement>("details.chat-tool")!;
+    expect(readRow.querySelector("summary")!.textContent).toContain("a.md");
+    fireEvent.click(readRow.querySelector("summary")!);
+    expect(readRow.textContent).toContain("src/lib/a.md");
+    expect(readRow.querySelector("pre[aria-label='Args']")!.textContent).toBe('{\n  "path": null,\n  "content": "x"\n}');
   });
 
   it("keeps today's line for a part with only a path, even with the flag on", () => {
