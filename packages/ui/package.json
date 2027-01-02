@@ -1,6 +1,6 @@
 {
   "name": "@shadowsongs-hub/ui",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Theme picker with 17 themes and Light, Dark and System modes, the theme tokens as one CSS file, and a feedback button and dialog.",
   "keywords": [
     "react",

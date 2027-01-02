@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.20.0](https://github.com/shadowsongs-hub/ui/compare/chat-v0.19.0...chat-v0.20.0) (2026-12-30)
+
+
+### Features
+
+* **chat-contract:** add optional tool preview text fields ([057d73b](https://github.com/shadowsongs-hub/ui/commit/057d73bca37412bc0e6259347940558c8675106d))
+* **chat-contract:** add optional tool preview text fields (schema 1.8.0) ([cdfc577](https://github.com/shadowsongs-hub/ui/commit/cdfc5778bdb58389386b0c3d4b572fda429d292a))
+* **chat:** group consecutive tool calls behind groupTools ([b2cc24b](https://github.com/shadowsongs-hub/ui/commit/b2cc24bc02bdbdb8eba85d69f06ebc3ae0d1763d))
+* **chat:** group consecutive tool calls behind groupTools ([040a12e](https://github.com/shadowsongs-hub/ui/commit/040a12eb551354cad6518bb632f8e91495ee89db))
+* **chat:** preview agy and Codex tool inputs and line ranges ([8e590e5](https://github.com/shadowsongs-hub/ui/commit/8e590e5c94fed6f9c968b9331657b87e1b953ca3))
+
+
+### Bug Fixes
+
+* **chat:** announce failed calls in a tool group header ([c917bc5](https://github.com/shadowsongs-hub/ui/commit/c917bc5d1c6a1d765584fa1f5f8a4865869ac752))
+* **chat:** draw a registered tool UI once in the labelled layout ([9b7e191](https://github.com/shadowsongs-hub/ui/commit/9b7e191d4ca6ffb6e198fc469f738253a612f500))
+* **chat:** draw a registered tool UI once in the labelled layout ([5496f8b](https://github.com/shadowsongs-hub/ui/commit/5496f8bb9530991a1318625f0f2fea75829512d5))
+* **chat:** ignore inherited tool names in the below-card lookup ([bca6973](https://github.com/shadowsongs-hub/ui/commit/bca6973257e9690066e688cc3dcc0c510fd64bf0))
+* **chat:** keep registered tool UIs outside tool groups ([17f7d4b](https://github.com/shadowsongs-hub/ui/commit/17f7d4b9e8780c175d1649e91e41a6fdfbb8f9ae))
+* **chat:** keep the full path in tool row details ([addc0a4](https://github.com/shadowsongs-hub/ui/commit/addc0a4beb4e847d723a78cc8f2ae4cb3daf8de7))
+* **chat:** show a separate tool path without altering the input ([d91839c](https://github.com/shadowsongs-hub/ui/commit/d91839cb8ba45cbd17f22bb3b7727b7687a67356))
+* **release:** drop setup-node registry-url so npm OIDC Trusted Publishing runs ([1cb5da7](https://github.com/shadowsongs-hub/ui/commit/1cb5da7f604951ee253b3ab29bf0b948d6a6d002))
+
 ## [0.19.0](https://github.com/shadowsongs-hub/ui/compare/chat-v0.18.0...chat-v0.19.0) (2026-12-19)
 
 
